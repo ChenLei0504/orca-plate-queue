@@ -1,4 +1,10 @@
-Orca Plate Queue 0.7.12 · build 20261103.12
+Orca Plate Queue 0.7.13 · build 20261105.1
+断线自动恢复 / Automatic reconnect recovery
+
+0.7.13 修复连接异常超过一分钟后队列不再自动恢复的问题。打印中、换盘中和两盘之间均持续读取连接状态；恢复后先核对原任务，不重发已提交任务。只有可靠完成回报才继续换盘；设备故障、任务冲突、完成记录不明和人工确认仍保留原处理。断线时主动暂停不会自动恢复。
+Queues keep polling through long connection gaps and reconcile the original task before proceeding. Accepted jobs are never resent. Faults, conflicting/missing completion evidence and manual plate confirmation still require attention. Explicit pauses remain paused.
+请等当前打印结束后再更新并重启 Orca。连接适配器仍为 0.7.5，无需重装。本版本不阻止电脑睡眠；退出 Orca 后仍需人工核对任务。真实过夜断线验收待安装后进行。
+
 长路径复查 / Long-path follow-up
 
 0.7.12 继续缩短新增打印机数据库、上传暂存、语言设置临时文件和模型/换盘缓存路径。完整文件哈希校验和打印机隔离保持启用。
@@ -34,7 +40,7 @@ Open Bamboo 0.2.45 compatibility remains unchanged.
 1. 在 Open Bamboo 页面安装 / 更新联网库。插件列表版本更新不等于核心已更新。
 2. 保存工程并完整退出 Orca。
 3. 完整解压 Orca-Queue-Connection-0.7.5-Windows-x64.zip，打开 OrcaQueueConnectionSetup.exe，检查后安装 / 重新适配。
-4. 启动 Orca，安装或启用本包 0.7.12 队列 wheel。页面构建应为 20261103.12。
+4. 启动 Orca，安装或启用本包 0.7.13 队列 wheel。页面构建应为 20261105.1。
 5. 继续使用 Orca 首页 Bambu Cloud 登录，核对打印机温度及 AMS 后再由用户开始测试打印。
 
 Open Bamboo 将来更新可能覆盖桥接入口；届时退出 Orca 后重新适配。适配器不常驻，不自动更换联网库，不改动账号和队列。

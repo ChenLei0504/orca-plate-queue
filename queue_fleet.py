@@ -165,7 +165,7 @@ class QueueFleet:
                 model=device.get('model') or state.get('printer_model',''), online=device.get('online') is True,
                 running=state['running'], phase=state['phase'], reason=state.get('reason',''),
                 active=bool(state['active']), pending=sum(j['status']=='等待' for j in state['jobs']),
-                monitor_stage=((state.get('active') or {}).get('monitor') or {}).get('stage',''),
+                monitor_stage='reconnecting' if state.get('connection_gap') and state['running'] else ((state.get('active') or {}).get('monitor') or {}).get('stage',''),
                 supports_swap=supports_auto_swap(device.get('model') or state.get('printer_model')),
                 drafts=len(state.get('drafts', [])),
                 completed=sum(j['status']=='已完成' for j in state['jobs'])))

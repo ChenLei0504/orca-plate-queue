@@ -1,6 +1,9 @@
 /* Application-authored messages only; user file and device names are never translated. */
 window.QueueMessages=Object.freeze({
   "en": {
+    "连接暂时中断，正在持续重连；恢复后核对原任务，后续任务暂不发送。": "Connection interrupted. Reconnecting and checking the original task when restored; later jobs are on hold.",
+    "连接状态已恢复，正在核对原任务与打印板状态。": "Connection restored. Checking the original task and build plate state.",
+    "连接已中断，已暂停本机队列；未确认当前打印停止，请在打印机或 Handy 处理。": "Connection lost. This printer's queue is paused, but the current print has not been confirmed stopped. Use the printer or Handy to check it.",
     "在系统浏览器中登录": "Sign in using the system browser",
     "若浏览器未打开，请复制链接到 Chrome 或 Edge：": "If no browser opens, copy the link into Chrome or Edge:",
     "网页登录链接已失效，请重新准备登录。": "The browser sign-in link has expired. Prepare a new sign-in link.",

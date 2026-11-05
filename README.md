@@ -14,7 +14,7 @@ An OrcaSlicer plugin for A1 / P1S queues, per-plate filament mapping, object ski
 
 | Component / 组件 | Current source version / 当前源码版本 |
 | --- | --- |
-| Queue plugin / 队列插件 | **0.7.12** · build **20261103.12** |
+| Queue plugin / 队列插件 | **0.7.13** · build **20261105.1** |
 | Connection adapter / 连接适配器 | **0.7.5** · Open Bamboo **0.2.45** compatibility preview |
 | Platform / 平台 | Windows x64 · OrcaSlicer **2.5.0 beta** |
 
@@ -27,6 +27,14 @@ An OrcaSlicer plugin for A1 / P1S queues, per-plate filament mapping, object ski
 *截图使用当前真实页面和合成演示数据，不包含真实账号、设备编号或打印记录。界面支持简体中文和英文，默认简体中文。 / Screenshots show the actual current UI with synthetic demo data, not real accounts, printer IDs or print records. The UI supports Simplified Chinese and English, with Simplified Chinese as the default.*
 
 <a id="zh-cn"></a>
+
+## 0.7.13 断线自动恢复 / Automatic reconnect recovery
+
+取消“断线超过一分钟便永久暂停队列”的处理。打印中、换盘中、两盘之间及首次发送前发生断线或状态过期时，队列持续读取连接状态，页面显示“正在恢复连接”。恢复后核对原任务身份与新鲜状态：原任务仍在打印则继续监控，有可靠完成记录才按原设置换盘/继续；不会重新发送已经提交的任务。
+
+任务身份冲突、缺少可核对的完成记录、打印失败、设备告警和人工换板确认仍需处理。断线时主动暂停队列后不会自动恢复，也不会声称已停止无法联系的打印机。Orca 退出或插件重新加载仍需核对；本版本不阻止电脑睡眠，也不能在电脑关机后调度。
+
+Queues no longer require manual recovery solely because a connection gap lasts over one minute. Printing, plate changes and between-job waits keep polling the connection. After reconnecting, fresh task identity and completion evidence determine whether to keep monitoring or proceed with the configured plate workflow. Submitted jobs are not resent. Conflicting/missing evidence, print failures, device faults and manual plate confirmations still require attention. An explicit queue pause remains paused. Restarting Orca still requires reconciliation; this version does not prevent sleep or schedule jobs while the computer is off.
 
 ## 0.7.12 长路径复查 / Long-path follow-up
 
@@ -201,7 +209,7 @@ flowchart LR
 
 ### 更新与常见问题
 
-更新到 0.7.11 后，应看到版本 **0.7.12**、构建 **20261103.12**。ⓘ → 更新状态中可查看页面、队列服务、状态历史和 AMS 映射状态。更新插件后完整退出并重新打开 Orca，避免旧代码仍驻留内存。
+更新到 0.7.11 后，应看到版本 **0.7.13**、构建 **20261105.1**。ⓘ → 更新状态中可查看页面、队列服务、状态历史和 AMS 映射状态。更新插件后完整退出并重新打开 Orca，避免旧代码仍驻留内存。
 
 | 现象 | 检查方式 |
 | --- | --- |
@@ -375,7 +383,7 @@ Other printers keep their independent queues. Restart, disconnection, unknown ta
 
 ### Updates and troubleshooting
 
-After the active print ends, install 0.7.11 and restart Orca. The page should show **0.7.11 / 20261103.12**. The information panel checks the page build, running service, loaded state-history capability and AMS mapping separately.
+After the active print ends, install 0.7.11 and restart Orca. The page should show **0.7.11 / 20261105.1**. The information panel checks the page build, running service, loaded state-history capability and AMS mapping separately.
 
 | Symptom | What to check |
 | --- | --- |

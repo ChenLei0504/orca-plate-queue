@@ -426,8 +426,10 @@ class EngineTest(unittest.TestCase):
     def test_disconnect_recovery_does_not_resubmit(self):
         self.begin();self.status('RUNNING');self.transport.device['age_ms']=20000
         self.s.tick();self.assertEqual(self.s.data['active']['monitor']['stage'],'reconnecting')
-        self.now+=61;self.s.tick();self.assertEqual(self.s.data['phase'],'recovery')
-        self.transport.device['age_ms']=0;self.s.resume_monitor(self.transport.snapshot());self.s.tick()
+        self.now+=361;self.s.tick();self.assertTrue(self.s.data['running'])
+        self.transport.device['age_ms']=0;self.s.tick()
+        self.assertEqual(self.s.data['active']['monitor']['stage'],'printing')
+        self.assertNotIn('connection_gap',self.s.data)
         self.assertEqual(len(self.transport.requests),1)
 
     def test_short_connection_gap_recovers_terminal_history_without_manual_resume(self):
@@ -435,6 +437,115 @@ class EngineTest(unittest.TestCase):
         self.s.tick();self.assertTrue(self.s.data['running'])
         self.now+=20;self.transport.device['age_ms']=0;self.add_callback_events(['RUNNING','FINISH'],identity='job1')
         self.s.tick();self.assertEqual(self.s.data['phase'],'between');self.assertEqual(len(self.transport.requests),1)
+    def disconnect_for(self, seconds=7200):
+        self.transport.device['age_ms']=20000
+        self.s.tick();self.now+=seconds;self.s.tick()
+        self.assertTrue(self.s.data['running'])
+        self.transport.device['age_ms']=0
+
+    def test_long_disconnect_finishing_while_offline_advances_only_once(self):
+        self.begin(2);self.status('RUNNING');attempt=self.s.data['active']['request_id']
+        self.disconnect_for();self.status('FINISH')
+        self.assertEqual(self.s.data['phase'],'between')
+        self.assertEqual(len(self.transport.requests),1)
+        self.s.tick();self.s.tick()
+        self.assertEqual(self.s.data['active']['kind'],'swap')
+        self.assertEqual(len(self.transport.requests),2)
+        completed=[r for r in self.s.data['journal'] if r['action']=='completion']
+        self.assertEqual([r['request_id'] for r in completed],[attempt])
+
+    def test_long_disconnect_buffered_finish_then_idle_recovers(self):
+        self.begin(2);self.status('RUNNING');self.disconnect_for()
+        self.add_callback_events(['RUNNING','FINISH'],identity='job1')
+        self.transport.device['telemetry']=dict(gcode_state='IDLE')
+        self.s.tick();self.assertEqual(self.s.data['phase'],'between')
+        self.assertEqual(len(self.transport.requests),1)
+
+    def test_missing_finish_after_long_disconnect_requires_review(self):
+        self.begin(2);self.status('RUNNING');self.disconnect_for()
+        self.transport.device['state_event']+=1
+        self.transport.device['telemetry']=dict(gcode_state='IDLE')
+        self.s.tick();self.assertTrue(self.s.data['running'])
+        self.now+=46;self.s.tick()
+        self.assertFalse(self.s.data['running']);self.assertEqual(self.s.data['phase'],'recovery')
+        self.assertEqual(len(self.transport.requests),1)
+
+    def test_foreign_task_after_long_disconnect_cannot_trigger_swap(self):
+        self.begin(2);self.status('RUNNING');self.disconnect_for()
+        self.status('RUNNING',tag='outside-job',identity='outside-id')
+        self.now+=16;self.s.tick()
+        self.assertFalse(self.s.data['running']);self.assertIn('身份',self.s.data['reason'])
+        self.assertEqual(len(self.transport.requests),1)
+
+    def test_failed_task_after_long_disconnect_does_not_swap(self):
+        self.begin(2);self.status('RUNNING');self.disconnect_for();self.status('FAILED')
+        self.s.tick();self.assertFalse(self.s.data['running'])
+        self.assertEqual(len(self.transport.requests),1)
+
+    def test_fault_after_long_disconnect_still_requires_operator(self):
+        self.begin(2);self.status('RUNNING');self.disconnect_for()
+        self.transport.device['telemetry']['print_error']=123
+        self.s.tick();self.assertFalse(self.s.data['running'])
+        self.assertEqual(self.s.data['phase'],'recovery');self.assertEqual(len(self.transport.requests),1)
+
+    def test_stale_state_with_fresh_temperatures_waits_and_recovers(self):
+        self.begin(2);self.status('RUNNING')
+        self.transport.device['state_age_ms']=20000
+        self.status('FINISH');self.now+=3600;self.s.tick()
+        self.assertTrue(self.s.data['running']);self.assertEqual(len(self.transport.requests),1)
+        self.transport.device['state_age_ms']=0;self.s.tick()
+        self.assertEqual(self.s.data['phase'],'between')
+
+    def test_disconnect_between_plates_retains_swap_requirement(self):
+        self.begin(2);self.finish();self.assertIsNone(self.s.data['active'])
+        self.disconnect_for();self.assertEqual(len(self.transport.requests),1)
+        self.s.tick();self.s.tick()
+        self.assertEqual(self.s.data['active']['kind'],'swap')
+        self.assertEqual(len(self.transport.requests),2)
+
+    def test_disconnect_before_first_send_waits_without_losing_queue_start(self):
+        self.add();self.s.start(self.transport.snapshot(),True)
+        self.disconnect_for();self.assertFalse(self.transport.requests)
+        self.s.tick();self.s.tick();self.assertEqual(len(self.transport.requests),1)
+
+    def test_disconnect_during_swap_keeps_one_swap_attempt(self):
+        self.s.data['auto_after_swap']=True
+        self.begin(2);self.finish();self.s.tick();self.status('RUNNING',identity='swap1')
+        self.disconnect_for();self.status('FINISH',identity='swap1')
+        self.assertEqual(self.s.data['phase'],'ready');self.s.tick();self.s.tick()
+        self.assertEqual(self.s.data['active']['kind'],'model')
+        self.assertEqual(len(self.transport.requests),3)
+
+    def test_manual_plate_confirmation_is_preserved_after_reconnecting(self):
+        self.begin(2);self.finish();self.s.tick();self.status('RUNNING',identity='swap1')
+        self.disconnect_for();self.status('FINISH',identity='swap1');self.s.tick()
+        self.assertEqual(self.s.data['phase'],'confirm_plate')
+        self.assertFalse(self.s.data['running']);self.assertEqual(len(self.transport.requests),2)
+
+    def test_user_pausing_offline_prevents_automatic_recovery(self):
+        self.begin(2);self.status('RUNNING');self.transport.device['online']=False;self.s.tick()
+        self.s.stop(self.transport.snapshot(),False)
+        self.assertFalse(self.s.data['running']);self.assertIn('未确认当前打印停止',self.s.data['reason'])
+        self.transport.device['online']=True;self.status('FINISH');self.s.tick()
+        self.assertFalse(self.s.data['running']);self.assertEqual(len(self.transport.requests),1)
+
+    def test_native_snapshot_io_error_is_retryable_without_resubmission(self):
+        self.begin();self.status('RUNNING');snapshot=self.transport.snapshot
+        def broken():raise OSError('temporary transport failure')
+        self.transport.snapshot=broken
+        self.s.tick();self.now+=3600;self.s.tick();self.assertTrue(self.s.data['running'])
+        self.transport.snapshot=snapshot;self.s.tick()
+        self.assertEqual(self.s.data['active']['monitor']['stage'],'printing')
+        self.assertEqual(len(self.transport.requests),1)
+
+    def test_reconnecting_does_not_write_state_every_poll(self):
+        self.begin();self.status('RUNNING');self.transport.device['online']=False;self.s.tick()
+        from unittest.mock import patch
+        with patch.object(self.s,'_save',wraps=self.s._save) as save:
+            for _ in range(20):self.now+=60;self.s.tick()
+            save.assert_not_called()
+        self.assertTrue(self.s.data['running'])
+
     def test_restart_requires_reconciliation_and_no_duplicate_send(self):
         self.begin();self.status('RUNNING');self.s.close();self.s=self.service();self.s.tick()
         self.assertEqual(self.s.data['phase'],'recovery');self.assertEqual(len(self.transport.requests),1)

@@ -117,6 +117,7 @@ class QueueService:
     def _hold(self, reason):
         def change():
             self.data.update(running=False, phase='recovery' if self.data['active'] else 'paused', reason=reason)
+            self.data.pop('connection_gap', None)
             self._note(reason)
         self.commit(change)
 
@@ -399,7 +400,13 @@ class QueueService:
                 raise ValueError('换盘动作执行中不能跳过。请暂停并核对机构。')
             if continue_queue and a.get('stop_intent') == 'pause':
                 raise ValueError('已选择暂停整条队列；停止完成后再手动继续。')
-            d = self._device(connection)
+            try:
+                d = self._device(connection)
+            except ValueError:
+                if continue_queue:
+                    raise
+                self._hold('连接已中断，已暂停本机队列；未确认当前打印停止，请在打印机或 Handy 处理。')
+                return
             identity = self._identity(d, a)
             def change():
                 a['stop_intent'] = 'continue' if continue_queue else 'pause'
@@ -547,23 +554,54 @@ class QueueService:
             self._note(self.data['reason'] or '实机回报本任务已结束。')
         self.commit(change)
 
+    def _wait_for_connection(self):
+        # Keep the accepted attempt and its evidence. A network timeout alone is
+        # not a reason to abandon monitoring or to send another print command.
+        if self.data.get('connection_gap') is not None:
+            return
+        def change():
+            self.data['connection_gap'] = dict(since=self.clock())
+            a = self.data['active']
+            if a:
+                monitor = copy.deepcopy(a.get('monitor') or new_monitor({}))
+                monitor.setdefault('connection_gap_since', self.clock())
+                monitor['stage'] = 'reconnecting'
+                a['monitor'] = monitor
+            self.data['reason'] = '连接暂时中断，正在持续重连；恢复后核对原任务，后续任务暂不发送。'
+            self._note(self.data['reason'])
+        self.commit(change)
+
     def tick(self, connection=None):
         with self.lock:
             if self.closed.is_set() or self.fatal or not self.data['running']:
                 return
-            connection = connection or self.connection.snapshot()
-            a = self.data['active']
-            try:d=self._device(connection)
-            except ValueError:
-                if not a:raise
-                monitor=copy.deepcopy(a.get('monitor') or new_monitor({}))
-                monitor.setdefault('connection_gap_since',self.clock());monitor['stage']='reconnecting'
-                reason='连接暂时中断，正在重新读取本盘状态；后续任务暂不发送。'
-                if monitor!=a.get('monitor') or self.data['reason']!=reason:
-                    self.commit(lambda:(a.update(monitor=monitor),self.data.update(reason=reason)))
-                if self.clock()-monitor['connection_gap_since']>=60:
-                    self._hold('连接超过一分钟未恢复，请核对打印机；本盘记录保留，不会自动重发。')
+            try:
+                connection = connection if connection is not None else self.connection.snapshot()
+            except (OSError, TimeoutError):
+                self._wait_for_connection()
                 return
+            a = self.data['active']
+            try:
+                d = self._device(connection)
+            except ValueError:
+                self._wait_for_connection()
+                return
+            # Fresh temperatures alone cannot establish a fresh task state.
+            if d.get('state_age_ms', 1e9) > 15000:
+                self._wait_for_connection()
+                return
+            if self.data.get('connection_gap') is not None:
+                def restored():
+                    self.data.pop('connection_gap', None)
+                    if a:
+                        monitor = a.get('monitor') or {}
+                        # Give identity/finish verification its full observation
+                        # window after reconnection, retaining all task evidence.
+                        for key in ('sync_since', 'idle_since', 'connection_gap_since'):
+                            monitor.pop(key, None)
+                    self.data['reason'] = ''
+                    self._note('连接状态已恢复，正在核对原任务与打印板状态。')
+                self.commit(restored)
             t = d['telemetry']
             fault = self._fault_reason(t)
             if fault:

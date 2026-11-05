@@ -1,5 +1,5 @@
 /* Local Orca page bridge. Official browser sign-in only; no credentials or HTTP file uploads in this page. */
-const PAGE_BUILD_ID='20261103.12';
+const PAGE_BUILD_ID='20261105.1';
 const I18n=window.QueueI18n,tr=(key,params)=>I18n.tr(key,params),message=value=>I18n.message(value);
 I18n.initialize(document);
 let latestReply=null,connection={available:false,devices:[]},setup={},swapSettings={},transitions=[];
@@ -225,7 +225,7 @@ function updateCardProgress(data){const a=data.active,t=boundDevice(data)?.telem
 function renderSwap(data){const manual=data.plate_mode==='manual',enabled=swapSettings.enabled!==false,valid=!!swapSettings.validated;$('plateHandlingStep').textContent=manual?tr('手动换板并确认'):tr('独立换盘');setPill('swapBadge',manual?tr('手动换板'):!enabled?tr('已关闭'):valid?tr('已配置'):tr('待配置'),manual?'muted':enabled&&valid?'':'muted');$('swapFileName').textContent=manual?tr('每盘结束后更换或清空打印板'):valid?swapSettings.name||basename(swapSettings.source_path||swapSettings.path):tr('未选择本机换盘程序');$('swapFileName').title=manual?'':swapSettings.source_path||swapSettings.path||'';$('swapMeta').textContent=manual?tr('确认新板就位后，继续这台打印机的下一盘。'):(swapSettings.nozzle||.4)+' mm'+(swapSettings.motion_only?tr(' · 仅机械换盘'):tr(' · 独立换盘任务'));$('swapModeSummary').textContent=manual?tr('本机等待人工确认；其他打印机独立运行。'):data.auto_after_swap?tr('程序完成后，自动开始下一盘。'):tr('每次确认新板就位后，再开始下一盘。');$('openSwap').disabled=!!data.running||!!data.active;if(!swapDirty&&$('swapDialog').open)fillSwapDraft()}
 
 function renderRun(data){const a=data.active,d=boundDevice(data),t=d?.telemetry||{},r=readiness(data),step=nextStep(data),phases={paused:tr('队列暂停'),ready:tr('准备发送'),sending:tr('正在发送'),monitoring:a?.kind==='swap'?tr('正在换盘'):tr('打印中'),stopping:tr('正在停止'),between:tr('准备换盘'),confirm_plate:tr('等待新板确认'),completed:tr('队列完成'),recovery:tr('等待核对')};
-  const monitorStage=a?.monitor?.stage,checking=['syncing','verifying_finish','reconnecting'].includes(monitorStage);if(checking)phases[data.phase]=monitorStage==='reconnecting'?tr('正在恢复连接'):monitorStage==='verifying_finish'?tr('正在确认完成'):tr('正在核对状态');
+  const monitorStage=data.connection_gap?'reconnecting':a?.monitor?.stage,checking=!!data.running&&['syncing','verifying_finish','reconnecting'].includes(monitorStage);if(checking)phases[data.phase]=monitorStage==='reconnecting'?tr('正在恢复连接'):monitorStage==='verifying_finish'?tr('正在确认完成'):tr('正在核对状态');
   const pausedPrint=data.phase==='monitoring'&&t.gcode_state==='PAUSE';setPill('phaseBadge',pausedPrint?tr('打印已暂停'):phases[data.phase]||tr('队列暂停'),pausedPrint||data.phase==='recovery'||data.phase==='confirm_plate'?'warning':data.running?'':'muted');
   const receipt=connection.commands?.find(x=>x.request_id===a?.request_id),name=a?.kind==='swap'?tr('独立换盘任务'):(data.jobs||[]).find(j=>j.id===a?.job_id)?.name;let text=message(data.reason)||'';
   if(a&&data.phase==='sending')text=(name||tr('本盘'))+' · '+(receipt?.status==='working'?tr('正在上传切片')+(receipt.progress>0&&receipt.progress<=100?' '+receipt.progress+'%':''):tr('等待打印机确认启动'));
