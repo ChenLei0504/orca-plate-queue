@@ -13,8 +13,10 @@ import zipfile
 
 ROOT=Path(__file__).resolve().parent
 sys.path.insert(0,str(ROOT/'native'))
-from build_bridge import SOURCE,compiler_environment,exports,make_forwarders
-VERSION='0.7.5'
+import build_bridge
+from build_bridge import compiler_environment,exports,make_forwarders
+from verify_upstream_compatibility import signatures
+VERSION='0.7.6'
 OUT=ROOT/'native/compatible-build'
 
 def main():
@@ -23,6 +25,8 @@ def main():
     parser.add_argument('--package-only',action='store_true')
     args=parser.parse_args()
     OUT.mkdir(parents=True,exist_ok=True)
+    SOURCE=build_bridge.compatible_source()
+    build_bridge.SOURCE=SOURCE
     if args.package_only:
         manifest=json.loads((OUT/'components.json').read_text())
     else:
@@ -30,11 +34,12 @@ def main():
         baseline=json.loads((ROOT/'native/public-build/bridges.json').read_text())
         prior=json.loads((ROOT/'native/prior-reviewed-bridges.json').read_text())
         manifest=dict(schema=2,version=VERSION,files={},series={})
-        for key,abi in [('02.03.00','02.03.00'),('02.08.01','02.08.01'),('02.08.04','02.08.04'),('default','02.08.04')]:
-            spec=baseline[abi];folder=OUT/key;folder.mkdir(exist_ok=True)
+        for key,abi in [('02.03.00','02.03.00'),('02.08.01','02.08.01'),('02.08.04','02.08.04'),('02.09.01','02.09.01'),('default','02.08.04')]:
+            spec=baseline.get(abi,baseline['02.08.04']);folder=OUT/key;folder.mkdir(exist_ok=True)
             backend='orca_queue_backend_'+('default' if key=='default' else abi.replace('.',''))+'.dll'
             bridge='bambu_networking.dll' if key=='default' else 'bambu_networking_'+abi+'.dll'
-            names=exports(ROOT/'native/public-build'/abi/spec['backend'])
+            helpers={n for n in exports(ROOT/'native/public-build'/(abi if abi in baseline else '02.08.04')/spec['backend']) if n.startswith('obn_')}
+            names=sorted(set(signatures(SOURCE,int(abi.replace('.',''),16))) | helpers)
             (folder/'forwarders.inc').write_text(make_forwarders(names,int(abi.replace('.',''),16)),encoding='utf8')
             command=[cl,'/nologo','/std:c++17','/EHsc','/MD','/O2','/utf-8','/W4','/wd4190',
                      '/DABI_VERSION=0x'+abi.replace('.',''),'/D_ITERATOR_DEBUG_LEVEL=0','/DNOMINMAX',
@@ -44,7 +49,7 @@ def main():
             subprocess.run(command,cwd=folder,env=env,check=True)
             assert set(names)<=set(exports(folder/bridge))
             manifest['files'][bridge]=dict(sha256=hashlib.sha256((folder/bridge).read_bytes()).hexdigest(),role='bridge')
-            manifest['series'][key]=dict(abi=abi,bridge=bridge,backend=backend,exports=sorted(names),legacy_backend=spec['backend'],
+            manifest['series'][key]=dict(abi=abi,bridge=bridge,backend=backend,exports=sorted(names),legacy_backend=spec['backend'] if abi in baseline else '',
                 compatible_bridge_hashes=sorted(set([spec['bridge_sha256'],*prior.get(abi,[])])))
         (OUT/'components.json').write_text(json.dumps(manifest,indent=2),encoding='utf8')
     from build_connection_installer import build,test
@@ -66,12 +71,13 @@ def main():
     entries['LICENSE']=license_bytes
     entries['NOTICE']=(f'Orca Queue Compatibility Adapter {VERSION}\nAGPL-3.0-or-later.\n'
         'No Open Bamboo networking core, camera or live555 binary is bundled.\n'
-        'The wrappers use reviewed ABI declarations and json_lite from Open Bamboo b14f880.\n'
+        'The wrappers use reviewed ABI declarations and json_lite from Open Bamboo 21e0483.\n'
         'Original corresponding source and notices: source-baseline-0.7.3.zip.\n'
         'Current adapter modifications and reproducible build scripts: source/.\n'
         'Installer static checks do not certify future binary behavior; real-device validation is still required.\n').encode()
     entries['使用说明.txt']=(ROOT/'兼容适配器说明.txt').read_bytes()
     entries['source-baseline-0.7.3.zip']=original_source
+    entries['source/vendor/open-bamboo-21e0483.zip']=(ROOT/'vendor/open-bamboo-21e0483.zip').read_bytes()
     for name in ('ConnectionInstaller.cs','ConnectionCompatibility.cs','ConnectionInstallerTests.cs',
                  'ConnectionCompatibilityTests.cs','build_connection_installer.py','build_compatible_connection.py','兼容适配器说明.txt',
                  'native/build_bridge.py','native/queue_bridge.cpp','native/queue_commands.inc','native/queue_cache.cpp',

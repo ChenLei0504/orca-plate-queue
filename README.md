@@ -14,8 +14,8 @@ An OrcaSlicer plugin for A1 / P1S queues, per-plate filament mapping, object ski
 
 | Component / 组件 | Current source version / 当前源码版本 |
 | --- | --- |
-| Queue plugin / 队列插件 | **0.7.13** · build **20261105.1** |
-| Connection adapter / 连接适配器 | **0.7.5** · Open Bamboo **0.2.45** compatibility preview |
+| Queue plugin / 队列插件 | **0.7.14** · build **20261116.1** |
+| Connection adapter / 连接适配器 | **0.7.6** · Open Bamboo **0.2.49** compatibility preview |
 | Platform / 平台 | Windows x64 · OrcaSlicer **2.5.0 beta** |
 
 > 公开测试阶段。上表是仓库源码版本，下载以 Releases 中实际发布的附件为准。电脑和 Orca 必须持续运行；队列在本机执行。
@@ -27,6 +27,14 @@ An OrcaSlicer plugin for A1 / P1S queues, per-plate filament mapping, object ski
 *截图使用当前真实页面和合成演示数据，不包含真实账号、设备编号或打印记录。界面支持简体中文和英文，默认简体中文。 / Screenshots show the actual current UI with synthetic demo data, not real accounts, printer IDs or print records. The UI supports Simplified Chinese and English, with Simplified Chinese as the default.*
 
 <a id="zh-cn"></a>
+
+## 0.7.14 / Open Bamboo 0.2.49
+
+新增联网接口转发与 02.09.01 桥接识别，配合连接适配器 **0.7.6**。新版 Open Bamboo 会在不同联网库搜索目录放置 DLL，适配器现在可分别处理 Orca 数据目录和程序安装目录，各自备份、恢复；不会覆盖或降级原核心内容。已对照 21e0483 源码核对原有签名，并对五个入口进行模拟 SDK 测试及真实文件副本的静态安装恢复验证。真实连接和打印仍需验收。
+
+**安装：**退出 Orca；解压本次 Release 的连接组件 ZIP；分别检查实际放置联网库的数据目录与安装目录；安装队列 wheel 后重启。程序目录必须包含 `orca-slicer.exe` 和 `OrcaSlicer.dll` 才会识别。受保护目录可能需要管理员权限。Open Bamboo 更新后仍需重新适配；只刷新队列不会恢复被覆盖的桥接。
+
+Adds forwarding for Open Bamboo 0.2.49 exports and discovery of the 02.09.01 bridge. Adapter **0.7.6** supports both Orca data directories and explicitly selected installation directories, with separate backup/restore records and byte-exact core preservation. All five entries pass fake-SDK checks and static install/restore of actual DLL copies. Close Orca, adapt the locations containing its networking DLLs, install the queue wheel, and restart. Real-device acceptance is separate from offline tests.
 
 ## 0.7.13 断线自动恢复 / Automatic reconnect recovery
 
@@ -113,11 +121,11 @@ Orca Plate Queue 将多个**单盘切片 3MF**排成队列，每台打印机独�
 | 文件 | 用途 |
 | --- | --- |
 | `Orca_Plate_Queue_win_x86_64.whl` | 在 Orca 插件窗口安装的队列插件，**不要使用 pip 安装**。 |
-| `Orca-Queue-Connection-0.7.5-Windows-x64.zip` | 独立连接组件，首次使用需要安装。 |
+| `Orca-Queue-Connection-0.7.6-Windows-x64.zip` | 独立连接组件，首次使用需要安装。 |
 | `source-<版本>.zip` | 对应版本的完整工程源码及构建、测试脚本。 |
 | `SHA256SUMS.txt` | 发布附件的 SHA256 校验值。 |
 
-连接适配器 0.7.5 当前为本地验证包。发布后会附在 [0.7.9 发布页](https://github.com/ChenLei0504/orca-plate-queue/releases/tag/v0.7.9)，下载前请确认附件确实存在。队列与适配器版本独立。
+连接适配器 0.7.6 当前为本地验证包。发布后会附在 [0.7.14 发布页](https://github.com/ChenLei0504/orca-plate-queue/releases/tag/v0.7.14)，下载前请确认附件确实存在。队列与适配器版本独立。
 
 另有正在验证的[兼容适配器方案](兼容适配器说明.txt)：按 ABI 和导出函数检查，原样保留用户安装的 Open Bamboo 核心；更新后可重新适配。本地验证包尚未替换云端默认下载，不表示已完成实机验收。
 
@@ -209,7 +217,7 @@ flowchart LR
 
 ### 更新与常见问题
 
-更新到 0.7.11 后，应看到版本 **0.7.13**、构建 **20261105.1**。ⓘ → 更新状态中可查看页面、队列服务、状态历史和 AMS 映射状态。更新插件后完整退出并重新打开 Orca，避免旧代码仍驻留内存。
+更新到 0.7.14 后，应看到版本 **0.7.14**、构建 **20261116.1**。ⓘ → 更新状态中可查看页面、队列服务、状态历史和 AMS 映射状态。更新插件后完整退出并重新打开 Orca，避免旧代码仍驻留内存。
 
 | 现象 | 检查方式 |
 | --- | --- |
@@ -317,7 +325,7 @@ Use the **[Releases page](https://github.com/ChenLei0504/orca-plate-queue/releas
 | Artifact | Purpose |
 | --- | --- |
 | `Orca_Plate_Queue_win_x86_64.whl` | Queue plugin to install through Orca's plugin manager. **Do not install it with pip.** |
-| `Orca-Queue-Connection-0.7.5-Windows-x64.zip` | Standalone connection installer for initial setup. |
+| `Orca-Queue-Connection-0.7.6-Windows-x64.zip` | Standalone connection installer for initial setup. |
 | `source-<version>.zip` | Corresponding complete project source, build scripts and tests. |
 | `SHA256SUMS.txt` | Artifact SHA256 checksums. |
 
@@ -383,7 +391,7 @@ Other printers keep their independent queues. Restart, disconnection, unknown ta
 
 ### Updates and troubleshooting
 
-After the active print ends, install 0.7.11 and restart Orca. The page should show **0.7.11 / 20261105.1**. The information panel checks the page build, running service, loaded state-history capability and AMS mapping separately.
+After the active print ends, install 0.7.11 and restart Orca. The page should show **0.7.11 / 20261116.1**. The information panel checks the page build, running service, loaded state-history capability and AMS mapping separately.
 
 | Symptom | What to check |
 | --- | --- |

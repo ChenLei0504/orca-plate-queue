@@ -1,3 +1,14 @@
+Orca Plate Queue 0.7.14 · build 20261116.1
+Open Bamboo 0.2.49 / Orca 2.5.1 兼容修复
+
+本版必须配合连接适配器 0.7.6。增加新版接口及 02.09.01 入口识别，安装器支持 Orca 数据目录与程序目录分别适配和恢复。保留原核心、账号和队列；不捆绑 Open Bamboo 核心。
+退出 Orca 后完整解压适配器，先检查数据目录；如果安装目录也有联网库，再选择安装目录检查并适配。受保护目录可能需要管理员权限。完成后安装队列 wheel，重启 Orca。
+核心版本更新仍可能覆盖桥接，需要重新适配。实际设备验证与离线测试区分记录。
+
+Requires adapter 0.7.6 for Open Bamboo 0.2.49. Adds new exports and 02.09.01 discovery, plus separate data/program-directory adaptation and restore. User cores are preserved, not redistributed. Close Orca before adapting, then install the queue wheel and restart. Updates can overwrite bridges; real-device acceptance remains required.
+
+以下是历史版本说明 / Historical notes follow:
+
 Orca Plate Queue 0.7.13 · build 20261105.1
 断线自动恢复 / Automatic reconnect recovery
 

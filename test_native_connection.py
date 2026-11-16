@@ -184,7 +184,7 @@ class NativeDiscoveryTests(unittest.TestCase):
         self.assertIn('无效信息',result['reason'])
 
     def test_each_reviewed_version_attaches_only_to_already_loaded_module(self):
-        for name in ('bambu_networking_02.03.00.dll','bambu_networking_02.08.01.dll','bambu_networking_02.08.04.dll','bambu_networking.dll'):
+        for name in ('bambu_networking_02.03.00.dll','bambu_networking_02.08.01.dll','bambu_networking_02.08.04.dll','bambu_networking_02.09.01.dll','bambu_networking.dll'):
             with self.subTest(name=name):
                 dll,calls,known=self.discover([(name,True)])
                 self.assertIs(dll,known['C:/fixture/'+name]);self.assertEqual(len(calls),1)

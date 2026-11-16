@@ -36,7 +36,7 @@ class NativeQueueBridge:
         candidates=[]
         independent_seen=False
         seen=set()
-        for name in ('orca_plate_queue.dll','bambu_networking_02.03.00.dll','bambu_networking_02.08.01.dll','bambu_networking_02.08.04.dll','bambu_networking.dll'):
+        for name in ('orca_plate_queue.dll','bambu_networking_02.03.00.dll','bambu_networking_02.08.01.dll','bambu_networking_02.08.04.dll','bambu_networking_02.09.01.dll','bambu_networking.dll'):
             module=kernel.GetModuleHandleW(name)
             if not module or module in seen:continue
             seen.add(module)

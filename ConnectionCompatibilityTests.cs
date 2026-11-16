@@ -32,7 +32,7 @@ static class ConnectionCompatibilityTests {
     public static string FixtureBundle(string root) {
         string bundle=Path.Combine(root,"adaptive-fixture");Directory.CreateDirectory(Path.Combine(bundle,"bin"));
         var m=new ComponentManifest{schema=2,version="offline-fixture",files=new Dictionary<string,ComponentEntry>(),series=new Dictionary<string,ComponentSeries>()};
-        foreach(string key in new[]{"02.03.00","02.08.01","02.08.04","default"}) {
+        foreach(string key in new[]{"02.03.00","02.08.01","02.08.04","02.09.01","default"}) {
             string abi=key=="default"?"02.08.04":key;
             var spec=new ComponentSeries{abi=abi,bridge=key=="default"?"bambu_networking.dll":"bambu_networking_"+key+".dll",backend="orca_queue_backend_"+key.Replace(".","")+".dll",
                 exports=new[]{"bambu_network_get_version","bambu_network_create_agent","bambu_network_start_print","obn_ensure_conf_fixes"},compatible_bridge_hashes=new string[0]};
@@ -66,6 +66,22 @@ static class ConnectionCompatibilityTests {
         foreach(var spec in m.series.Values)Assert(ConnectionManager.Hash(Path.Combine(data,"plugins",spec.bridge))==hashes[spec.bridge],"Legacy restore failed");
         Console.WriteLine("PASS current upstream binaries and legacy migration: static inspection, exact-byte core preservation and restore; no DLL execution");
     }
+    public static void UpdatedCores(string root,string bundle,string upstream) {
+        var m=Manifest(bundle);
+        foreach(bool program in new[]{false,true}) {
+            string data=Path.Combine(root,program?"actual-program-copies":"actual-data-copies");
+            string target=program?data:Path.Combine(data,"plugins");Directory.CreateDirectory(target);
+            if(program) { File.WriteAllText(Path.Combine(data,"orca-slicer.exe"),"fixture");File.WriteAllText(Path.Combine(data,"OrcaSlicer.dll"),"fixture"); }
+            foreach(var spec in m.series.Values)File.Copy(Path.Combine(upstream,spec.bridge),Path.Combine(target,spec.bridge));
+            var hashes=m.series.Values.ToDictionary(s=>s.bridge,s=>ConnectionManager.Hash(Path.Combine(target,s.bridge)));
+            var manager=new ConnectionManager(bundle,data,new FixtureFiles());var plan=manager.Check();
+            Assert(plan.target==Path.GetFullPath(target),"Actual-copy target mismatch");manager.InstallReviewed(plan);
+            foreach(var spec in m.series.Values)Assert(ConnectionManager.Hash(Path.Combine(target,spec.backend))==hashes[spec.bridge],"Actual-copy preserved core hash mismatch");
+            Assert(manager.Check().changes.Count==0,"Actual-copy no-op mismatch");manager.Restore();
+            foreach(var spec in m.series.Values)Assert(ConnectionManager.Hash(Path.Combine(target,spec.bridge))==hashes[spec.bridge],"Actual-copy restore mismatch");
+        }
+        Console.WriteLine("PASS actual Open Bamboo file copies: both directory layouts, byte-exact preservation and restore; no DLL executed");
+    }
     public static void Run(string root,string bundle) {
         var m=Manifest(bundle);if(m.schema!=2)return;
         string data=Path.Combine(root,"compat-basic");Seed(data,m,1);
@@ -73,7 +89,7 @@ static class ConnectionCompatibilityTests {
         File.WriteAllText(Path.Combine(data,"OrcaSlicer.conf"),"account settings untouched");
         var original=m.series.Values.ToDictionary(s=>s.bridge,s=>ConnectionManager.Hash(Path.Combine(data,"plugins",s.bridge)));
         var io=new FixtureFiles();var manager=new ConnectionManager(bundle,data,io);
-        var plan=manager.Check();Assert(plan.changes.Count==8,"Expected independent backend for each entry");
+        var plan=manager.Check();Assert(plan.changes.Count==m.series.Count*2,"Expected independent backend for each entry");
         Assert(!Directory.Exists(Path.Combine(data,"queue-connection-backups")),"Check wrote backups");
         io.busy=true;Fails(()=>manager.InstallReviewed(plan));io.busy=false;
         manager.InstallReviewed(plan);
@@ -120,6 +136,18 @@ static class ConnectionCompatibilityTests {
         Assert(ConnectionManager.Hash(Path.Combine(data,"plugins",first.bridge))==oldWrapper,"Adapter upgrade restore failed");
         Assert(manager.Check().changes.Count==1,"Restored adapter lost ownership for re-upgrade");
         manager.Install();Assert(manager.Check().changes.Count==0,"Re-upgrade after restore failed");
-        Console.WriteLine("PASS adaptive installer: all 4 entries, core preservation, updates, partial updates, backups, restore, stale plans, busy guard, rollback, ABI/exports/malformed/foreign-file rejection");
+        string program=Path.Combine(root,"program-install");Directory.CreateDirectory(program);
+        File.WriteAllText(Path.Combine(program,"orca-slicer.exe"),"host marker");
+        File.WriteAllText(Path.Combine(program,"OrcaSlicer.dll"),"host marker");
+        foreach(var spec in m.series.Values)Core(Path.Combine(program,spec.bridge),spec,9);
+        var programHashes=m.series.Values.ToDictionary(s=>s.bridge,s=>ConnectionManager.Hash(Path.Combine(program,s.bridge)));
+        var programManager=new ConnectionManager(bundle,program,new FixtureFiles());
+        Assert(programManager.Check().target==Path.GetFullPath(program),"Installation folder incorrectly resolved to plugins");
+        programManager.Install();Assert(programManager.HasRestorableBackup(),"Installation-folder backup missing");
+        foreach(var spec in m.series.Values)Assert(ConnectionManager.Hash(Path.Combine(program,spec.backend))==programHashes[spec.bridge],"Installation-folder core changed");
+        Assert(!Directory.Exists(Path.Combine(program,"plugins")),"Unexpected nested plugins folder");
+        programManager.Restore();
+        foreach(var spec in m.series.Values)Assert(ConnectionManager.Hash(Path.Combine(program,spec.bridge))==programHashes[spec.bridge],"Installation-folder restore changed core");
+        Console.WriteLine("PASS adaptive installer: all manifest entries, core preservation, updates, partial updates, backups, restore, stale plans, busy guard, rollback, ABI/exports/malformed/foreign-file rejection");
     }
 }

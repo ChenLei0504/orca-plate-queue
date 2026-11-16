@@ -73,6 +73,7 @@ static class ConnectionInstallerTests {
         PE(Path.Combine(bin,bridge),99);data=Path.Combine(root,"tamper");manager=new ConnectionManager(bundle,data,new FixtureFiles());Fails(()=>manager.Install());Assert(!Directory.Exists(data),"Tamper wrote target");
         if(args.Length==1)ConnectionCompatibilityTests.Run(root,ConnectionCompatibilityTests.FixtureBundle(root));
         if(args.Length>1) { new ConnectionManager(args[1],Path.Combine(root,"real-bundle-check-only"),new FixtureFiles()).Verify();ConnectionCompatibilityTests.Run(root,args[1]); }
+        if(args.Length==3)ConnectionCompatibilityTests.UpdatedCores(root,args[1],args[2]);
         if(args.Length>3)ConnectionCompatibilityTests.RealCores(root,args[1],args[2],args[3]);
         using(var form=new ConnectionInstallerForm()) using(var image=new Bitmap(form.Width,form.Height)) {
             Layout(form);form.DrawToBitmap(image,new Rectangle(0,0,form.Width,form.Height));image.Save(Path.Combine(root,"installer-preview.png"));

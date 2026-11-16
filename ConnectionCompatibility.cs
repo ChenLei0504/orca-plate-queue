@@ -73,7 +73,7 @@ public sealed partial class ConnectionManager {
         if(spec.exports==null||!info.exports.SetEquals(spec.exports))throw new IOException("联网接口函数发生变化，需要新版适配器："+Path.GetFileName(path));
     }
     ComponentPlan CompatiblePlan(ComponentManifest manifest) {
-        var plan=new ComponentPlan{manifest=manifest,target=Path.GetFullPath(Path.Combine(data,"plugins"))};
+        var plan=new ComponentPlan{manifest=manifest,target=targetRoot};
         Plain(plan.target);int found=0;
         var desired=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach(var pair in manifest.series.OrderBy(p=>p.Key)) {
@@ -114,7 +114,7 @@ public sealed partial class ConnectionManager {
             var latest=Read<LatestReceipt>(Path.Combine(root,"latest.json"));
             if(latest.backup==null||!Regex.IsMatch(latest.backup,@"\A[A-Za-z0-9-]+\z"))return false;
             var receipt=Read<ComponentReceipt>(Path.Combine(root,latest.backup,"receipt.json"));
-            if(receipt.schema!=2||(receipt.phase!="installed"&&receipt.phase!="restored")||receipt.target!=Path.GetFullPath(Path.Combine(data,"plugins")))return false;
+            if(receipt.schema!=2||(receipt.phase!="installed"&&receipt.phase!="restored")||receipt.target!=targetRoot)return false;
             string name=Path.GetFileName(path),hash=Hash(path);
             if(receipt.phase=="restored"&&receipt.files!=null) {
                 var changed=receipt.files.FirstOrDefault(r=>r.name==name);
@@ -129,7 +129,7 @@ public sealed partial class ConnectionManager {
             var latest=Read<LatestReceipt>(Path.Combine(root,"latest.json"));
             if(latest.backup==null||!Regex.IsMatch(latest.backup,@"\A[A-Za-z0-9-]+\z"))return false;
             var receipt=Read<ComponentReceipt>(Path.Combine(root,latest.backup,"receipt.json"));
-            if(receipt.schema!=2||(receipt.phase!="installed"&&receipt.phase!="restored")||receipt.target!=Path.GetFullPath(Path.Combine(data,"plugins")))return false;
+            if(receipt.schema!=2||(receipt.phase!="installed"&&receipt.phase!="restored")||receipt.target!=targetRoot)return false;
             // A later repair may leave an unchanged backend out of its delta.
             // Installed ownership is persisted separately from the restore delta.
             string name=Path.GetFileName(path),hash=Hash(path);

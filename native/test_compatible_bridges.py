@@ -1,9 +1,10 @@
 """Run new wrappers against fake SDKs only; never load real user/upstream cores."""
 from pathlib import Path
 import json,shutil,subprocess
-from build_bridge import ROOT,SOURCE,compiler_environment
+from build_bridge import ROOT,compatible_source,compiler_environment
 
 def main():
+    SOURCE=compatible_source()
     env=compiler_environment();cl=str(Path(env['PATH'].split(';')[0])/'cl.exe')
     built=ROOT/'compatible-build'
     manifest=json.loads((built/'components.json').read_text())
@@ -22,5 +23,5 @@ def main():
         run(common+[str(out/'test_host.cpp'),str(SOURCE/'src/json_lite.cpp'),'/Fe:'+str(out/'test_host.exe')])
         run([str(out/'test_host.exe')])
         print('PASS adaptive wrapper',key,flush=True)
-    print('All four adapter entries passed fake SDK tests; no real library or printer was used.')
+    print('All adapter entries passed fake SDK tests; no real library or printer was used.')
 if __name__=='__main__':main()

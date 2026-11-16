@@ -61,7 +61,7 @@ class PublicReleaseTests(unittest.TestCase):
             prefix='Orca-Queue-Connection-'+CONNECTION_VERSION+'/'
             self.assertEqual(hashlib.sha256(INSTALLER.read_bytes()).hexdigest(),CONNECTION_SHA256)
             manifest=json.loads(archive.read(prefix+'components.json'))
-            self.assertEqual(set(manifest['series']),{'02.03.00','02.08.01','02.08.04','default'})
+            self.assertEqual(set(manifest['series']),{'02.03.00','02.08.01','02.08.04','02.09.01','default'})
             self.assertEqual(manifest['schema'],2)
             self.assertTrue(all(row['role']=='bridge' for row in manifest['files'].values()))
             self.assertEqual({n[len(prefix+'bin/'):] for n in archive.namelist() if n.startswith(prefix+'bin/')},set(manifest['files']))

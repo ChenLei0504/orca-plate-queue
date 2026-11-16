@@ -76,10 +76,14 @@ public sealed class ComponentFiles : IComponentFiles {
     public void Delete(string path) { File.Delete(path); }
 }
 public sealed partial class ConnectionManager {
-    readonly string bundle, data;
+    readonly string bundle, data, targetRoot;
     readonly IComponentFiles files;
     public ConnectionManager(string bundle, string data, IComponentFiles files) {
         this.bundle = Path.GetFullPath(bundle); this.data = Path.GetFullPath(data); this.files = files;
+        // Installation-folder support is explicit: only recognize a directory
+        // containing both Orca host files. Other inputs retain data/plugins.
+        targetRoot = File.Exists(Path.Combine(this.data,"orca-slicer.exe")) && File.Exists(Path.Combine(this.data,"OrcaSlicer.dll"))
+            ? this.data : Path.GetFullPath(Path.Combine(this.data,"plugins"));
     }
     public static string Hash(string path) {
         if (!File.Exists(path)) return "";
@@ -124,7 +128,7 @@ public sealed partial class ConnectionManager {
             var latest=Read<LatestReceipt>(Path.Combine(root,"latest.json"));
             if(latest.backup==null||!Regex.IsMatch(latest.backup,@"\A[A-Za-z0-9-]+\z"))return false;
             var receipt=Read<ComponentReceipt>(Path.Combine(root,latest.backup,"receipt.json"));
-            return receipt.phase=="installed"&&receipt.target==Path.GetFullPath(Path.Combine(data,"plugins"));
+            return receipt.phase=="installed"&&receipt.target==targetRoot;
         } catch { return false; }
     }
     public ComponentManifest Verify() {
@@ -146,7 +150,7 @@ public sealed partial class ConnectionManager {
     public ComponentPlan Check() {
         var manifest = Verify();
         if (manifest.schema == 2) return CompatiblePlan(manifest);
-        var plan = new ComponentPlan { manifest = manifest, target = Path.GetFullPath(Path.Combine(data, "plugins")) };
+        var plan = new ComponentPlan { manifest = manifest, target = targetRoot };
         Plain(plan.target);
         foreach (var item in manifest.files.OrderBy(x => x.Value.role == "bridge").ThenBy(x => x.Key)) {
             string before = Hash(Child(plan.target, item.Key)), after = item.Value.sha256;
@@ -239,7 +243,7 @@ public sealed partial class ConnectionManager {
         string backup = Path.Combine(backupRoot, latest.backup); Plain(backup);
         string receiptPath = Path.Combine(backup, "receipt.json");
         var receipt = Read<ComponentReceipt>(receiptPath);
-        string target = Path.GetFullPath(Path.Combine(data, "plugins"));
+        string target = targetRoot;
         if ((receipt.schema != 1 && receipt.schema != 2) || receipt.target != target || receipt.phase != "installed" || receipt.files == null || receipt.files.Count > manifest.files.Count+manifest.series.Count || receipt.files.Select(r=>r.name).Distinct(StringComparer.OrdinalIgnoreCase).Count()!=receipt.files.Count)
             throw new IOException("备份不属于当前目录，或该安装已恢复。");
         foreach (var row in receipt.files) {
@@ -272,14 +276,14 @@ public sealed class ConnectionInstallerForm : Form {
     readonly TextBox target = new TextBox(), status = new TextBox();
     readonly Button check = new Button(), install = new Button(), restore = new Button();
     public ConnectionInstallerForm() {
-        Text = "Orca 队列连接适配器 · 0.7.5"; Width = 760; Height = 480; MinimumSize = new System.Drawing.Size(680, 400);
+        Text = "Orca 队列连接适配器 · 0.7.6"; Width = 760; Height = 480; MinimumSize = new System.Drawing.Size(680, 400);
         Font = new System.Drawing.Font("Microsoft YaHei UI", 10); StartPosition = FormStartPosition.CenterScreen;
         var label = new Label { Text = "先保存工程并退出 Orca。适配前会备份联网入口；兼容模式保留现有 Open Bamboo 核心。", Dock = DockStyle.Top, Height = 64, Padding = new Padding(14) };
         target.Text = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "OrcaSlicer"); target.Dock = DockStyle.Top;
-        var choose = new Button { Text = "选择 Orca 数据目录（便携版）", AutoSize = true };
-        choose.Click += delegate { using (var picker = new FolderBrowserDialog()) { picker.Description = "选择 OrcaSlicer 数据目录，不是程序安装目录"; if (picker.ShowDialog(this) == DialogResult.OK) target.Text = picker.SelectedPath; } };
+        var choose = new Button { Text = "选择 Orca 数据或安装目录", AutoSize = true };
+        choose.Click += delegate { using (var picker = new FolderBrowserDialog()) { picker.Description = "选择 Orca 数据目录，或包含 orca-slicer.exe 与 OrcaSlicer.dll 的安装目录"; if (picker.ShowDialog(this) == DialogResult.OK) target.Text = picker.SelectedPath; } };
         status.Multiline = true; status.ReadOnly = true; status.ScrollBars = ScrollBars.Vertical; status.Dock = DockStyle.Fill;
-        status.Text = "建议先点“检查”。请完整解压并保留同目录 bin、components.json 和源码包。\r\n更新 Open Bamboo 后，请先在其页面安装新版联网库，退出 Orca 后再运行本工具。此工具不下载文件、不连接打印机。";
+        status.Text = "建议先点“检查”。请完整解压并保留同目录 bin、components.json 和源码包。\r\n更新 Open Bamboo 后，请先在其页面安装新版联网库，退出 Orca 后再运行本工具。新版 Open Bamboo 可能在安装目录也放置联网库；该目录也需检查适配。此工具不下载文件、不连接打印机。";
         var actions = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 56, Padding = new Padding(10), FlowDirection = FlowDirection.LeftToRight };
         check.Text = "检查"; install.Text = "安装 / 重新适配"; restore.Text = "恢复原组件";
         foreach (var button in new [] { check, install, restore }) { button.AutoSize = true; actions.Controls.Add(button); }

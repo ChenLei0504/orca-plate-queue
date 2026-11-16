@@ -24,7 +24,7 @@ SOURCES=['build_plugin.py','build_public_release.py','printer_models.py',
     'test_plugin.py','test_queue.py','test_refill.py','test_setup.py','test_public_release.py','preview_release.cjs','finalize_public_release.py','verification/capture_public_release.py',
     '.ui-test-tools/package.json','.ui-test-tools/package-lock.json',
     'release_info.py','local_paths.py','page_assets.py','page_preferences.py','page_messages.js','page_i18n.js','ConnectionInstaller.cs','ConnectionInstallerTests.cs','build_connection_installer.py','test_split_release.py','test_page_preferences.py','test_local_paths.py','test_initialization.py','vendor/open-bamboo-b14f880.tar.gz','发布版说明.txt','发布页文案.txt','公开测试清单.txt','连接组件安装说明.txt']
-SOURCES+=['test_cache_permissions.py','native/verify_upstream_compatibility.py','docs/open-bamboo-0.2.45-compatibility.md']
+SOURCES+=['vendor/open-bamboo-21e0483.zip','test_cache_permissions.py','native/verify_upstream_compatibility.py','docs/open-bamboo-0.2.45-compatibility.md']
 SOURCES+=['ConnectionCompatibility.cs','ConnectionCompatibilityTests.cs','build_compatible_connection.py','native/test_compatible_bridges.py','兼容适配器说明.txt']
 SOURCES+=['docs/standalone-cloud.md','test_connection_provider.py','native/owned_cloud.cpp','native/test_owned_backend.cpp','native/test_owned_cloud.py','native/public-build/02.08.04/forwarders.inc']
 SOURCES+=['docs/provider-contract.md','native/queue_provider_api.h','native/queue_sidecar.cpp','native/build_sidecar.py','native/test_sidecar.cpp']
@@ -152,9 +152,9 @@ def build_adapter_release(connection_zip):
         artifacts[name]=(ROOT/name).read_bytes()
     for name,content in artifacts.items():(OUT/name).write_bytes(content)
     summary=dict(version=QUEUE_VERSION,build_id=QUEUE_BUILD_ID,release_channel='local-compatibility-preview',
-        platform='windows-x64',tested_host='OrcaSlicer 2.5.0-rc',
-        target_open_bamboo='0.2.45',target_source_revision='32e31a3f0985ebf481ae738290a7482b92d3072f',
-        adapter_source_baseline='b14f880',bundled_networking_core=False,publicly_published=False,
+        platform='windows-x64',target_host='OrcaSlicer 2.5.1',
+        target_open_bamboo='0.2.49',target_source_revision='21e0483',
+        adapter_source_baseline='21e0483',bundled_networking_core=False,publicly_published=False,
         real_printer_acceptance='pending',connection_version=CONNECTION_VERSION,
         connection_download_url=CONNECTION_DOWNLOAD_URL,files={n:sha(b) for n,b in artifacts.items()})
     (OUT/'manifest.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding='utf8')

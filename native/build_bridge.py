@@ -19,6 +19,22 @@ BACKEND = Path(os.environ['APPDATA'])/'OrcaSlicer/plugins/bambu_networking_02.03
 BACKEND_NAME = 'orca_queue_upstream_020300_b14f880.dll'
 
 
+def compatible_source():
+    """Unpack the exact corresponding source used by adapter 0.7.6."""
+    import zipfile
+    archive = PROJECT/'vendor/open-bamboo-21e0483.zip'
+    if hashlib.sha256(archive.read_bytes()).hexdigest() != '941f73bbe90a4588a26bc6609fc6ab334fd8889ea70b2e8cb64e53f8d80d32f4':
+        raise ValueError('Reviewed Open Bamboo source archive mismatch')
+    destination = PROJECT/'vendor/sources'
+    with zipfile.ZipFile(archive) as package:
+        for name in package.namelist():
+            target = (destination/name).resolve()
+            if not target.is_relative_to(destination.resolve()):
+                raise ValueError('Source archive path escape')
+        package.extractall(destination)
+    return destination/'open-bamboo-networking-21e0483'
+
+
 def exports(path):
     b = path.read_bytes()
     pe = struct.unpack_from('<I', b, 0x3c)[0]
