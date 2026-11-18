@@ -11,6 +11,12 @@ from queue_core import plate_materials, plate_thumbnail
 DEFAULT_SWAP_FILE = ''
 MOTION_ONLY_SWAP_SHA256 = '4e2e3a0431b8d8bc2e333e65808cfcd71fbdfaec399b2c05087244cdd09e9443'
 
+# Exact archives reviewed for no extrusion and heater-off executable G-code.
+# Metadata may still declare PLA; this is not a mechanical suitability guarantee.
+MOTION_ONLY_SWAP_HASHES = frozenset({
+    MOTION_ONLY_SWAP_SHA256,
+    '052d773aef9fe8f6494b857cd183d9f444d0db57389c87def0e2fd7e2f84618a',  # A1 0.4 / 01.11.11 Y40
+})
 
 def inspect_swap_file(path, nozzle=0.4):
     if not isinstance(path, str) or not path.strip():
@@ -59,7 +65,7 @@ def inspect_swap_file(path, nozzle=0.4):
         return dict(path=str(p), name=p.name, sha256=digest,
                     printer=settings['printer_model'], nozzle=nozzle, plate=plate_index,
                     filaments=filaments, filament_count=len(settings.get('filament_type', [])),
-                    motion_only=digest == MOTION_ONLY_SWAP_SHA256,
+                    motion_only=digest in MOTION_ONLY_SWAP_HASHES,
                     bed_type=settings.get('curr_bed_type', 'auto'),
                     gcode=gcodes[0], thumbnail=plate_thumbnail(z, plate_index), validated=True)
 
