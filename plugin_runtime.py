@@ -378,6 +378,9 @@ class PrintQueuePage(orca.pages.PagesPluginCapabilityBase):
             elif action == 'start':
                 self._service.start(connection, data.get('bed_clear') is True, data.get('swap_first') is True)
                 note = '队列已启动。'
+            elif action == 'set_pause_after':
+                self._service.set_pause_after(data.get('id'), data.get('enabled'))
+                note = '已设置此盘完成后暂停，当前打印继续。' if data.get('enabled') else '已取消此盘完成后暂停。'
             elif action in ('end_current','stop_queue'):
                 self._service.stop(connection, continue_queue=action=='end_current')
                 note = '已记录停止意图，等待实机回报。'
@@ -410,6 +413,7 @@ class PrintQueuePage(orca.pages.PagesPluginCapabilityBase):
                 def duplicate():
                     row = copy.deepcopy(original)
                     row.update(id=uuid.uuid4().hex, status='等待')
+                    row.pop('pause_after', None)
                     self._data['jobs'].append(row)
                 self._commit(duplicate)
                 note = '已新增一份独立的等待任务；原执行记录保留。'

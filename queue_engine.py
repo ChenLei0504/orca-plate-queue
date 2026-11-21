@@ -270,6 +270,7 @@ class QueueService:
                 raise ValueError('开始前请确认已安装空白打印板，且换盘机构已经就绪。')
             def change():
                 self.data.update(running=True, phase='between' if swap_first else 'ready', reason='', dirty_plate=bool(swap_first))
+                self.data.pop('paused_after_job', None)
                 self._note('换盘后继续队列。' if swap_first else '已确认空白打印板，开始队列。')
             self.commit(change)
 
@@ -389,6 +390,21 @@ class QueueService:
             next(r for r in reversed(self.data['journal']) if r['request_id']==request['request_id'])['outcome'] = 'accepted'
         self.commit(accepted)
         return True
+
+    def set_pause_after(self, job_id, enabled):
+        """Persist a scheduling boundary without sending any printer command."""
+        with self.lock:
+            if type(enabled) is not bool:
+                raise ValueError('暂停设置无效。')
+            row = self.job(job_id)
+            active = self.data.get('active')
+            is_current = active and active['kind'] == 'model' and active.get('job_id') == job_id
+            if row['status'] in ('已完成', '已中止') or (row['status'] != '等待' and not is_current):
+                raise ValueError('该任务已结束或状态已变化，请刷新后选择暂停位置。')
+            def change():
+                row['pause_after'] = enabled
+                self._note(('已设置此盘完成后暂停：' if enabled else '已取消此盘完成后暂停：') + row['name'])
+            self.commit(change)
 
     def stop(self, connection, continue_queue=False):
         with self.lock:
@@ -524,6 +540,7 @@ class QueueService:
     def _finish(self, stopped=False, reviewed_identity=None):
         a = self.data['active']
         kind, intent = a['kind'], a.get('stop_intent')
+        pause_after = kind == 'model' and self.job(a['job_id']).get('pause_after') is True
         def change():
             self.data['journal'].append(dict(action='completion',time=self.clock(),request_id=a['request_id'],
                 job_id=a.get('job_id'),kind=kind,outcome='reviewed' if reviewed_identity is not None else 'stopped' if stopped else 'completed',
@@ -534,9 +551,13 @@ class QueueService:
                 self._note('用户核对确认本盘打印成功，恢复本机队列；未重发已完成任务。')
             if kind == 'model':
                 self.job(a['job_id'])['status'] = '已中止' if stopped else '已完成'
+                self.job(a['job_id']).pop('pause_after', None)
             self.data['active'] = None
             if intent == 'pause' or (stopped and intent != 'continue'):
                 self.data.update(running=False, phase='paused', reason='当前任务已停止，整条队列暂停。')
+            elif pause_after:
+                self.data.update(running=False, phase='paused', dirty_plate=True,
+                                 paused_after_job=a['job_id'], reason='已在指定盘结束后暂停队列；保留当前打印板，未执行换盘或发送下一盘。')
             elif kind == 'swap':
                 if stopped:
                     self.data.update(running=False, phase='paused', reason='换盘未完成，请人工核对机构和打印板。')

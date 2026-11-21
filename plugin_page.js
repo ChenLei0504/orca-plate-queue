@@ -1,5 +1,5 @@
 /* Local Orca page bridge. Official browser sign-in only; no credentials or HTTP file uploads in this page. */
-const PAGE_BUILD_ID='20261119.1';
+const PAGE_BUILD_ID='20261121.1';
 const I18n=window.QueueI18n,tr=(key,params)=>I18n.tr(key,params),message=value=>I18n.message(value);
 I18n.initialize(document);
 let latestReply=null,connection={available:false,devices:[]},setup={},swapSettings={},transitions=[];
@@ -225,8 +225,9 @@ function renderJobs(data){if(!data)return;
     else if(active){const t=boundDevice(data)?.telemetry||{},hasIdentity=!!Object.keys(data.active.identity||{}).length&&data.active.seen_running&&['RUNNING','PAUSE','PREPARE','SLICING'].includes(t.gcode_state),pause=button(t.gcode_state==='PAUSE'?tr('继续打印'):tr('暂停打印'),'',()=>perform(t.gcode_state==='PAUSE'?'resume_print':'pause_print')),skip=button(job.object_count===1?tr('结束本盘，继续'):tr('跳过零件'),'',()=>job.object_count===1?confirmControl('end_current'):openObjects());pause.disabled=!hasIdentity;skip.disabled=!hasIdentity;actions.append(pause,skip);if(job.object_count>1){const end=button(tr('结束本盘，继续'),'',()=>confirmControl('end_current'));end.disabled=!hasIdentity;actions.append(end)}}
     else actions.append(jobButton(tr('再加一份'),'duplicate',job));
     if(!active&&['等待','已完成','已中止'].includes(job.status)){const remove=jobButton('','remove',job,'icon-button delete-task');remove.title=tr('删除任务');remove.setAttribute('aria-label',tr('删除任务：')+job.name);remove.append(icon('trash'));actions.append(remove)}
+    if(waiting||active){const boundary=button(job.pause_after?tr('取消此盘后暂停'):tr('此盘完成后暂停'),job.pause_after?'pause-boundary selected':'pause-boundary',e=>{e.stopPropagation();perform('set_pause_after',{id:job.id,enabled:!job.pause_after})});boundary.setAttribute('aria-pressed',String(!!job.pause_after));boundary.title=tr('当前打印继续；到达此盘后暂停，不换盘、不发送下一盘。');actions.append(boundary);if(job.pause_after)info.append(node('div','card-blocker',tr('暂停点：此盘结束后保留打印板，等待手动继续。')))}
     info.append(actions);card.append(info);(active?current:body).append(card);
-    const transition=transitions.find(s=>s.after_id===job.id);if(transition&&!active&&queueFilter==='pending'){const step=node('div','swap-step');step.append(icon('swap'),document.createTextNode(tr('两盘之间执行换盘')));step.title=tr('独立发送 ')+basename(swapSettings.source_path||swapSettings.path);body.append(step)}
+    const transition=transitions.find(s=>s.after_id===job.id);if(transition&&!active&&!job.pause_after&&queueFilter==='pending'){const step=node('div','swap-step');step.append(icon('swap'),document.createTextNode(tr('两盘之间执行换盘')));step.title=tr('独立发送 ')+basename(swapSettings.source_path||swapSettings.path);body.append(step)}
   });updateCardProgress(data);
 }
 function updateCardProgress(data){const a=data.active,t=boundDevice(data)?.telemetry||{};for(const e of document.querySelectorAll('[data-job-progress]')){const matched=a?.job_id===e.dataset.jobProgress&&Object.keys(a.identity||{}).length,n=matched&&typeof t.mc_percent==='number'?Math.max(0,Math.min(100,t.mc_percent)):0;e.firstChild.style.width=n+'%';const label=e.nextElementSibling;if(label)label.textContent=matched?n+tr('% · 第 ')+(t.layer_num??'—')+' / '+(t.total_layer_num??'—')+tr(' 层'):tr('正在发送，等待打印机启动')}}
@@ -242,6 +243,13 @@ function renderRun(data){const a=data.active,d=boundDevice(data),t=d?.telemetry|
   if(!a&&!data.running&&step==='materials'&&data.drafts?.length)text=data.drafts.length+tr(' 个文件待配置，确认后加入队列。');
   if(!a&&!data.running&&printerStateFresh(d)&&PRINTING_STATES.has(t.gcode_state))text=tr('设备正在执行非本队列任务；请等待设备空闲后再开始队列。');
   if(checking)text=message(data.reason)||tr('正在核对本盘状态，后续任务暂不发送。');
+  const currentJob=(data.jobs||[]).find(j=>j.id===a?.job_id);
+  if(currentJob?.pause_after)text+=' · '+tr('本盘完成后暂停，不执行换盘');
+  if(!a&&!data.running&&data.paused_after_job)text=message(data.reason);
+  $('pauseAfterCurrent').hidden=!a||a.kind!=='model';$('pauseAfterCurrent').disabled=busy;
+  $('pauseAfterCurrent').textContent=currentJob?.pause_after?tr('取消本盘后暂停'):tr('本盘完成后暂停');
+  $('pauseAfterCurrent').setAttribute('aria-pressed',String(!!currentJob?.pause_after));
+  $('swapContinue').textContent=data.paused_after_job?tr('继续队列（先换盘）'):tr('换盘后继续');
   $('runStatus').textContent=text;$('stopQueue').title=tr('仅停止 ')+(d?.name||tr('当前机器'))+tr('，其他机器继续运行');$('startQueue').hidden=!!a||!!data.running||data.phase==='confirm_plate';$('startQueue').disabled=busy;$('preflight').disabled=busy||!r.jobs.length;$('startQueue').replaceChildren(document.createTextNode({device:tr('选择打印机'),jobs:tr('加入任务'),materials:tr('配置耗材'),swap:swapBlocker()?.label||tr('配置换盘'),start:tr('检查并开始')}[step]||tr('检查并开始')),icon('arrow'));
   $('swapContinue').hidden=data.plate_mode==='manual'||!!a||!!data.running||!data.dirty_plate||!r.jobs.length||data.phase==='confirm_plate';$('swapContinue').disabled=busy;$('confirmPlate').hidden=data.phase!=='confirm_plate';$('stopQueue').hidden=!data.running&&!a;$('resumeMonitor').disabled=!a||!!data.running;$('reconcile').disabled=!!data.running||!a;
   $('recoveryPanel').hidden=!a||!!data.running;if(data.phase==='recovery')$('recoveryPanel').open=true;let review=$('reviewCurrent');if(!review){review=button(tr('核对并恢复'),'primary',()=>scrollToPanel('recoveryPanel').open=true);review.id='reviewCurrent';$('startQueue').parentElement.append(review)}review.textContent=tr('核对并恢复');review.hidden=!a||!!data.running;
@@ -474,6 +482,7 @@ $('refreshDevices').onclick=()=>perform('refresh_devices',{device_id:latestReply
 $('preflight').onclick=async()=>{const b=$('preflight');b.disabled=true;$('preflightResult').textContent=tr('正在检查…');try{await checkedSend('preflight');$('preflightResult').textContent=tr('文件与耗材检查通过。')}catch(e){$('preflightResult').textContent=message(e.message)}finally{b.disabled=false}};
 $('startQueue').onclick=()=>guide();$('swapContinue').onclick=()=>openStart('swap_first');$('confirmPlate').onclick=()=>perform('confirm_plate',{},$('confirmPlate'));
 $('completeContinue').onclick=openCompletedReview;
+$('pauseAfterCurrent').onclick=()=>{const job=latestReply?.data.jobs.find(j=>j.id===latestReply?.data.active?.job_id);if(job)perform('set_pause_after',{id:job.id,enabled:!job.pause_after},$('pauseAfterCurrent'))};
 $('stopQueue').onclick=()=>confirmControl('stop_queue');$('resumeMonitor').onclick=()=>perform('resume_monitor',{},$('resumeMonitor'));$('reconcile').onclick=()=>openStart('reconcile');$('exportReport').onclick=()=>perform('export_report',{},$('exportReport'));
 $('recheckStart').onclick=checkStart;for(const id of ['bedClear','swapReady','checkedPending'])$(id).onchange=updateStartButton;
 /* Presentation can change without mutating the queue or re-running preflight. */

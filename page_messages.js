@@ -1,6 +1,22 @@
 /* Application-authored messages only; user file and device names are never translated. */
 window.QueueMessages=Object.freeze({
   "en": {
+    "暂停设置无效。": "Invalid pause setting.",
+    "该任务已结束或状态已变化，请刷新后选择暂停位置。": "This task has ended or changed. Refresh and choose a pause point.",
+    "已在指定盘结束后暂停队列；保留当前打印板，未执行换盘或发送下一盘。": "Queue paused after the selected plate. The plate is retained; no swap or next job was sent.",
+    "已设置此盘完成后暂停，当前打印继续。": "Pause after this plate is scheduled. The current print continues.",
+    "已取消此盘完成后暂停。": "Pause after this plate cancelled.",
+    "本盘完成后暂停": "Pause after current plate",
+    "取消本盘后暂停": "Cancel pause after current plate",
+    "此盘完成后暂停": "Pause after this plate",
+    "取消此盘后暂停": "Cancel pause after this plate",
+    "当前打印继续；到达此盘后暂停，不换盘、不发送下一盘。": "The current print continues. Pause after this plate without swapping or sending the next job.",
+    "暂停点：此盘结束后保留打印板，等待手动继续。": "Pause point: retain the plate when this task ends and wait for manual continuation.",
+    "本盘完成后暂停，不执行换盘": "Pause after this plate; no automatic swap",
+    "继续队列（先换盘）": "Continue queue (swap first)",
+    "已设置此盘完成后暂停：": "Pause after this plate scheduled: ",
+    "已取消此盘完成后暂停：": "Pause after this plate cancelled: ",
+
     "连接暂时中断，正在持续重连；恢复后核对原任务，后续任务暂不发送。": "Connection interrupted. Reconnecting and checking the original task when restored; later jobs are on hold.",
     "连接状态已恢复，正在核对原任务与打印板状态。": "Connection restored. Checking the original task and build plate state.",
     "连接已中断，已暂停本机队列；未确认当前打印停止，请在打印机或 Handy 处理。": "Connection lost. This printer's queue is paused, but the current print has not been confirmed stopped. Use the printer or Handy to check it.",

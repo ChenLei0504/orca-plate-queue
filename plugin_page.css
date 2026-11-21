@@ -1,3 +1,4 @@
+body button.pause-boundary.selected{background:var(--pq-warn-soft);color:var(--pq-warn);border-color:var(--pq-warn)}
 /* Orca queue workspace. Local styles deliberately override host button defaults. */
 :root{color-scheme:light;--pq-bg:#f3f5f5;--pq-card:#fff;--pq-soft:#f7f9f9;--pq-ink:#203331;--pq-muted:#697c78;--pq-line:#dfe7e5;--pq-accent:#087f70;--pq-accent-hover:#06685c;--pq-accent-soft:#e8f4ef;--pq-danger:#cb3d3d;--pq-danger-soft:#fff0f0;--pq-warn:#97641c;--pq-warn-soft:#fff6e8;--pq-shadow:0 12px 38px #193f3010;--pq-radius:13px}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--pq-bg:#192322;--pq-card:#22302d;--pq-soft:#1c2926;--pq-ink:#e4efea;--pq-muted:#a0b6ac;--pq-line:#3b5047;--pq-accent:#72dbb7;--pq-accent-hover:#94e9ca;--pq-accent-soft:#29473b;--pq-danger:#ff9b94;--pq-danger-soft:#452c2a;--pq-warn:#f0c583;--pq-warn-soft:#3b3528;--pq-shadow:0 12px 38px #0003}}

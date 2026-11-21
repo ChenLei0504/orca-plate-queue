@@ -142,6 +142,24 @@ class PluginTests(unittest.TestCase):
             self.page.on_message(dict(action='verify'))
             self.assertFalse(self.page.reply['success'])
 
+    def test_pause_after_message_reorder_copy_and_remove(self):
+        with temporary_directory() as folder:
+            path = test_queue.FileInspection().make(folder)
+            existing_queue_fixture(self.page, str(path), 2)
+            target = self.page._data['jobs'][1]['id']
+            self.page.on_message(dict(action='set_pause_after', id=target, enabled=True))
+            self.assertTrue(self.page.reply['success'])
+            self.assertTrue(self.page._service.job(target)['pause_after'])
+            self.page.on_message(dict(action='up', id=target))
+            self.assertEqual(self.page._data['jobs'][0]['id'], target)
+            self.assertTrue(self.page._data['jobs'][0]['pause_after'])
+            self.page.on_message(dict(action='duplicate', id=target))
+            self.assertTrue(self.page.reply['success'])
+            self.assertFalse(self.page._data['jobs'][-1].get('pause_after'))
+            self.page.on_message(dict(action='remove', id=target))
+            self.assertTrue(self.page.reply['success'])
+            self.assertFalse(any(j.get('pause_after') for j in self.page._data['jobs']))
+
     def test_delete_and_order(self):
         with temporary_directory() as folder:
             path = test_queue.FileInspection().make(folder)

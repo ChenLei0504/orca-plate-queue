@@ -27,6 +27,7 @@ SOURCES=['build_plugin.py','build_public_release.py','printer_models.py',
 SOURCES+=['vendor/open-bamboo-21e0483.zip','test_cache_permissions.py','native/verify_upstream_compatibility.py','docs/open-bamboo-0.2.45-compatibility.md']
 SOURCES+=['ConnectionCompatibility.cs','ConnectionCompatibilityTests.cs','build_compatible_connection.py','native/test_compatible_bridges.py','兼容适配器说明.txt']
 SOURCES+=['docs/standalone-cloud.md','test_connection_provider.py','native/owned_cloud.cpp','native/test_owned_backend.cpp','native/test_owned_cloud.py','native/public-build/02.08.04/forwarders.inc']
+SOURCES+=['test_pause_after.py']
 SOURCES+=['docs/provider-contract.md','native/queue_provider_api.h','native/queue_sidecar.cpp','native/build_sidecar.py','native/test_sidecar.cpp']
 SOURCES+=['native/'+name for name in ('build_bridge.py','build_public_bridges.py','queue_bridge.cpp',
     'queue_commands.inc','queue_cache.cpp','queue_cache.hpp','queue_models.hpp','test_cache.cpp',

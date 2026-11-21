@@ -14,7 +14,7 @@ An OrcaSlicer plugin for A1 / P1S queues, per-plate filament mapping, object ski
 
 | Component / 组件 | Current source version / 当前源码版本 |
 | --- | --- |
-| Queue plugin / 队列插件 | **0.7.14** · build **20261116.1** |
+| Queue plugin / 队列插件 | **0.7.16** · build **20261121.1** |
 | Connection adapter / 连接适配器 | **0.7.6** · Open Bamboo **0.2.49** compatibility preview |
 | Platform / 平台 | Windows x64 · OrcaSlicer **2.5.0 beta** |
 
@@ -27,6 +27,15 @@ An OrcaSlicer plugin for A1 / P1S queues, per-plate filament mapping, object ski
 *截图使用当前真实页面和合成演示数据，不包含真实账号、设备编号或打印记录。界面支持简体中文和英文，默认简体中文。 / Screenshots show the actual current UI with synthetic demo data, not real accounts, printer IDs or print records. The UI supports Simplified Chinese and English, with Simplified Chinese as the default.*
 
 <a id="zh-cn"></a>
+
+### 按盘暂停 / Pause after a plate (0.7.16)
+
+- **本盘完成后暂停**：当前打印正常继续，完成后暂停本机队列，保留打印板，不换盘、不发送下一盘。
+- **此盘完成后暂停**：在等待任务卡片上设置暂停点；可设置多个、随任务排序移动，也可取消。复制任务不继承暂停点，删除任务会一并删除该暂停点。
+- 暂停设置会保存。恢复时，A1 可选择“继续队列（先换盘）”；若手动清空了打印板，则检查并确认空白板后开始。P1S 需手动换板并确认后继续。其他打印机不受影响。
+- 插件重新加载后仍需核对当前任务并恢复监控；暂停点会保留。请等待正在运行的队列结束再安装更新。
+
+**Pause after current plate** lets the current print finish, then holds this printer's queue without swapping or sending another job. Use **Pause after this plate** on a waiting task to schedule a later pause. Multiple pause points are supported; they follow tasks when reordered, are removable, and are not inherited by duplicates. Settings persist across restarts, which still require task reconciliation before monitoring resumes. Resume an A1 with **Continue queue (swap first)**, or confirm a manually cleared plate before starting. P1S requires a manual plate change and confirmation. Other printers are unaffected. Wait for running queues to finish before installing the update.
 
 ## 0.7.14 / Open Bamboo 0.2.49
 
