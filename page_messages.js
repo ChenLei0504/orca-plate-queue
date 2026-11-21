@@ -1,6 +1,15 @@
 /* Application-authored messages only; user file and device names are never translated. */
 window.QueueMessages=Object.freeze({
   "en": {
+    "Open Bamboo 新接口已连接（只读）：可查看设备、温度和 AMS；任务发送与打印控制尚未开放。": "Open Bamboo API connected (read-only): view devices, temperatures and AMS. Job submission and print controls are not available yet.",
+    "请在 Orca 登录 Bambu Cloud，然后刷新只读连接。": "Sign in to Bambu Cloud in Orca, then refresh the read-only connection.",
+    "当前为 Open Bamboo 只读连接，不能启动、恢复或控制打印队列。": "This Open Bamboo connection is read-only. Starting, recovering or controlling print queues is unavailable.",
+    "Open Bamboo 只读连接": "Open Bamboo read-only connection",
+    "通过 Open Bamboo 标准接口读取状态，不发送打印指令。": "Reading status through the Open Bamboo standard API; no print commands are sent.",
+    "连接组件：标准接口 v1，只读状态与事件": "Connection: standard API v1, read-only status and events",
+    "耗材映射：仅展示 AMS，尚不能发送任务": "Filament mapping: AMS display only; job submission unavailable",
+    "当前为只读连接，可查看设备状态；打印队列暂不可执行。": "Read-only connection: device status is available; print queues cannot run.",
+
     "暂停设置无效。": "Invalid pause setting.",
     "该任务已结束或状态已变化，请刷新后选择暂停位置。": "This task has ended or changed. Refresh and choose a pause point.",
     "已在指定盘结束后暂停队列；保留当前打印板，未执行换盘或发送下一盘。": "Queue paused after the selected plate. The plate is retained; no swap or next job was sent.",

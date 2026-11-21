@@ -27,7 +27,7 @@ SOURCES=['build_plugin.py','build_public_release.py','printer_models.py',
 SOURCES+=['vendor/open-bamboo-21e0483.zip','test_cache_permissions.py','native/verify_upstream_compatibility.py','docs/open-bamboo-0.2.45-compatibility.md']
 SOURCES+=['ConnectionCompatibility.cs','ConnectionCompatibilityTests.cs','build_compatible_connection.py','native/test_compatible_bridges.py','兼容适配器说明.txt']
 SOURCES+=['docs/standalone-cloud.md','test_connection_provider.py','native/owned_cloud.cpp','native/test_owned_backend.cpp','native/test_owned_cloud.py','native/public-build/02.08.04/forwarders.inc']
-SOURCES+=['test_pause_after.py']
+SOURCES+=['test_pause_after.py','open_bamboo_api.py','test_open_bamboo_api.py','docs/open-bamboo-api-v1-integration.md']
 SOURCES+=['docs/provider-contract.md','native/queue_provider_api.h','native/queue_sidecar.cpp','native/build_sidecar.py','native/test_sidecar.cpp']
 SOURCES+=['native/'+name for name in ('build_bridge.py','build_public_bridges.py','queue_bridge.cpp',
     'queue_commands.inc','queue_cache.cpp','queue_cache.hpp','queue_models.hpp','test_cache.cpp',
@@ -61,7 +61,7 @@ def archive_bytes(entries):
 
 def runtime_entries():
     modules=['local_paths','queue_core','object_preview','printer_models','swap_support','queue_domain',
-        'native_connection','printer_connection','queue_imports','task_monitor','queue_engine',
+        'open_bamboo_api','native_connection','printer_connection','queue_imports','task_monitor','queue_engine',
         'queue_fleet','page_assets','page_preferences','release_info']
     entries={}
     for name in modules+['plugin_runtime']:
@@ -156,6 +156,7 @@ def build_adapter_release(connection_zip):
         platform='windows-x64',target_host='OrcaSlicer 2.5.1',
         target_open_bamboo='0.2.49',target_source_revision='21e0483',
         adapter_source_baseline='21e0483',bundled_networking_core=False,publicly_published=False,
+        read_only_api='obn_queue_call_v1',read_only_source_revision='0c4b24d',read_only_upstream_release='0.2.58',
         real_printer_acceptance='pending',connection_version=CONNECTION_VERSION,
         connection_download_url=CONNECTION_DOWNLOAD_URL,files={n:sha(b) for n,b in artifacts.items()})
     (OUT/'manifest.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding='utf8')

@@ -1,5 +1,5 @@
 /* Local Orca page bridge. Official browser sign-in only; no credentials or HTTP file uploads in this page. */
-const PAGE_BUILD_ID='20261121.1';
+const PAGE_BUILD_ID='20261121.2';
 const I18n=window.QueueI18n,tr=(key,params)=>I18n.tr(key,params),message=value=>I18n.message(value);
 I18n.initialize(document);
 let latestReply=null,connection={available:false,devices:[]},setup={},swapSettings={},transitions=[];
@@ -59,7 +59,7 @@ function duration(value){return I18n.duration(value)}
 function pendingJobs(data=latestReply?.data){return (data?.jobs||[]).filter(j=>j.status==='等待')}
 function boundDevice(data=latestReply?.data){return connection.devices.find(d=>d.id===data?.device_id&&MODEL_NAMES[d.model])}
 function deviceFaultText(d){const t=d?.telemetry||{},details=[],error=t.print_error,count=t.hms_count;if(error)details.push(tr('打印错误 ')+(Number.isInteger(error)&&error>=0?'0x'+error.toString(16).toUpperCase().padStart(8,'0'):String(error)));if(count)details.push(count+tr(' 条 HMS 设备告警'));return details.join(tr('；'))}
-function deviceReady(d){return !!d&&!!MODEL_NAMES[d.model]&&d.online&&d.cloud_connected&&d.age_ms<=15000&&d.nozzle!==null}
+function deviceReady(d){return !connection.read_only&&!!d&&!!MODEL_NAMES[d.model]&&d.online&&d.cloud_connected&&d.age_ms<=15000&&d.nozzle!==null}
 const modalOrder=[];
 function placeFeedback(){
   const box=$('feedback'),active=modalOrder.filter(dialog=>dialog.open).at(-1)||[...document.querySelectorAll('dialog[open]')].at(-1);
@@ -157,7 +157,7 @@ function renderConnection(data){
   $('queueSubtitle').textContent=d?[model,d.nozzle?d.nozzle+tr(' mm 喷嘴'):tr('喷嘴待回报'),manual?tr('手动换板'):data.auto_after_swap?tr('自动换盘并继续'):tr('换盘后确认继续')].join(' · '):tr('从左侧选择 A1 或 P1S，再加入单盘切片文件');
   $('commandDevice').textContent=d?.name||tr('未选择打印机');$('printerName').textContent=tr('设备与耗材');
   $('importTarget').textContent=d?tr('加入 ')+d.name+tr(' · 随后配置耗材和份数'):tr('先选择打印机，再配置耗材和份数');
-  $('quickAdd').disabled=!d||busy||switchingQueue;
+  $('quickAdd').disabled=!d||busy||switchingQueue||connection.read_only===true;
   setPill('printerBadge',...machineStatus(null,d));
   setPill('cloudBadge',d?.cloud_connected?tr(latestReply?.connection_mode==='owned_cloud'?'Bambu Cloud 已连接':'Handy 云端已连接'):tr('等待云端连接'),d?.cloud_connected?'':'muted');
   $('connectionStatus').textContent=connection.available?tr(latestReply?.connection_mode==='owned_cloud'?(latestReply?.cloud_auth?.logged_in?'通过本插件的独立 Bambu Cloud 连接。':'请登录 Bambu Cloud。'):'通过 Orca 的 Bambu Cloud 连接。'):message(connection.reason)||tr('正在连接打印机…');
@@ -169,6 +169,13 @@ function renderConnection(data){
   const reason=!connection.available?(message(connection.reason)||tr('正在等待 Orca 联网服务。')):data.device_id&&!fresh?tr('当前机器状态暂不可用。请检查电源和云端连接，再刷新本机状态。'):'';
   const fault=deviceFaultText(d),faultNotice=fresh&&fault?(READY_STATES.has(d.telemetry?.gcode_state)?tr('当前没有运行中的打印任务，但设备仍报告：'):tr('设备报告：'))+fault+tr('。请在 Orca 的“设备 → 助手(HMS)”或 Handy 查看详情。'):'';
   $('bridgeNotice').hidden=!(reason||faultNotice);$('bridgeNotice').textContent=reason||faultNotice;renderTelemetry(d);
+  if(connection.read_only){
+    $('cloudBadge').textContent=tr('Open Bamboo 只读连接');
+    $('connectionStatus').textContent=tr('通过 Open Bamboo 标准接口读取状态，不发送打印指令。');
+    $('buildHistory').textContent=tr('连接组件：标准接口 v1，只读状态与事件');
+    $('buildMaterials').textContent=tr('耗材映射：仅展示 AMS，尚不能发送任务');
+    $('bridgeNotice').hidden=false;$('bridgeNotice').textContent=message(connection.reason);
+  }
 }
 function renderTelemetry(device){
   const body=$('deviceTelemetry');body.replaceChildren();if(!device)return;
@@ -222,7 +229,7 @@ function renderJobs(data){if(!data)return;
     else if(waiting&&!report.ready){const reason=report.configured?(message(report.reason)||tr('耗材配置已保存，装料后刷新检查。')):!Object.keys(job.settings?.mapping||{}).length?tr('为本盘选择供料方式和耗材槽位。'):message(report.reason)||tr('请检查本盘配置。');info.append(node('div','card-blocker',reason))}
     const actions=node('div','card-actions');
     if(waiting){actions.append(jobButton(report.configured?tr('耗材设置'):tr('配置耗材'),'settings',job,report.configured?'':'primary'),jobButton(tr('再加一份'),'duplicate',job));if(job.object_count>1)actions.append(button(tr('零件预览'),'',e=>{e.stopPropagation();openObjects(job.id,true)},tr('查看本盘零件：')+job.name))}
-    else if(active){const t=boundDevice(data)?.telemetry||{},hasIdentity=!!Object.keys(data.active.identity||{}).length&&data.active.seen_running&&['RUNNING','PAUSE','PREPARE','SLICING'].includes(t.gcode_state),pause=button(t.gcode_state==='PAUSE'?tr('继续打印'):tr('暂停打印'),'',()=>perform(t.gcode_state==='PAUSE'?'resume_print':'pause_print')),skip=button(job.object_count===1?tr('结束本盘，继续'):tr('跳过零件'),'',()=>job.object_count===1?confirmControl('end_current'):openObjects());pause.disabled=!hasIdentity;skip.disabled=!hasIdentity;actions.append(pause,skip);if(job.object_count>1){const end=button(tr('结束本盘，继续'),'',()=>confirmControl('end_current'));end.disabled=!hasIdentity;actions.append(end)}}
+    else if(active){const t=boundDevice(data)?.telemetry||{},hasIdentity=!connection.read_only&&!!Object.keys(data.active.identity||{}).length&&data.active.seen_running&&['RUNNING','PAUSE','PREPARE','SLICING'].includes(t.gcode_state),pause=button(t.gcode_state==='PAUSE'?tr('继续打印'):tr('暂停打印'),'',()=>perform(t.gcode_state==='PAUSE'?'resume_print':'pause_print')),skip=button(job.object_count===1?tr('结束本盘，继续'):tr('跳过零件'),'',()=>job.object_count===1?confirmControl('end_current'):openObjects());pause.disabled=!hasIdentity;skip.disabled=!hasIdentity;actions.append(pause,skip);if(job.object_count>1){const end=button(tr('结束本盘，继续'),'',()=>confirmControl('end_current'));end.disabled=!hasIdentity;actions.append(end)}}
     else actions.append(jobButton(tr('再加一份'),'duplicate',job));
     if(!active&&['等待','已完成','已中止'].includes(job.status)){const remove=jobButton('','remove',job,'icon-button delete-task');remove.title=tr('删除任务');remove.setAttribute('aria-label',tr('删除任务：')+job.name);remove.append(icon('trash'));actions.append(remove)}
     if(waiting||active){const boundary=button(job.pause_after?tr('取消此盘后暂停'):tr('此盘完成后暂停'),job.pause_after?'pause-boundary selected':'pause-boundary',e=>{e.stopPropagation();perform('set_pause_after',{id:job.id,enabled:!job.pause_after})});boundary.setAttribute('aria-pressed',String(!!job.pause_after));boundary.title=tr('当前打印继续；到达此盘后暂停，不换盘、不发送下一盘。');actions.append(boundary);if(job.pause_after)info.append(node('div','card-blocker',tr('暂停点：此盘结束后保留打印板，等待手动继续。')))}
@@ -250,8 +257,10 @@ function renderRun(data){const a=data.active,d=boundDevice(data),t=d?.telemetry|
   $('pauseAfterCurrent').textContent=currentJob?.pause_after?tr('取消本盘后暂停'):tr('本盘完成后暂停');
   $('pauseAfterCurrent').setAttribute('aria-pressed',String(!!currentJob?.pause_after));
   $('swapContinue').textContent=data.paused_after_job?tr('继续队列（先换盘）'):tr('换盘后继续');
+  if(connection.read_only)text=tr('当前为只读连接，可查看设备状态；打印队列暂不可执行。');
   $('runStatus').textContent=text;$('stopQueue').title=tr('仅停止 ')+(d?.name||tr('当前机器'))+tr('，其他机器继续运行');$('startQueue').hidden=!!a||!!data.running||data.phase==='confirm_plate';$('startQueue').disabled=busy;$('preflight').disabled=busy||!r.jobs.length;$('startQueue').replaceChildren(document.createTextNode({device:tr('选择打印机'),jobs:tr('加入任务'),materials:tr('配置耗材'),swap:swapBlocker()?.label||tr('配置换盘'),start:tr('检查并开始')}[step]||tr('检查并开始')),icon('arrow'));
   $('swapContinue').hidden=data.plate_mode==='manual'||!!a||!!data.running||!data.dirty_plate||!r.jobs.length||data.phase==='confirm_plate';$('swapContinue').disabled=busy;$('confirmPlate').hidden=data.phase!=='confirm_plate';$('stopQueue').hidden=!data.running&&!a;$('resumeMonitor').disabled=!a||!!data.running;$('reconcile').disabled=!!data.running||!a;
+  if(connection.read_only){for(const id of ['startQueue','swapContinue','confirmPlate','stopQueue','resumeMonitor','reconcile','preflight'])$(id).disabled=true}
   $('recoveryPanel').hidden=!a||!!data.running;if(data.phase==='recovery')$('recoveryPanel').open=true;let review=$('reviewCurrent');if(!review){review=button(tr('核对并恢复'),'primary',()=>scrollToPanel('recoveryPanel').open=true);review.id='reviewCurrent';$('startQueue').parentElement.append(review)}review.textContent=tr('核对并恢复');review.hidden=!a||!!data.running;
   const complete=!!a&&!data.running&&a.kind==='model'&&t.gcode_state==='FINISH'&&t.mc_percent>=100;
   $('completeContinue').hidden=!complete;$('completeContinue').disabled=busy||!deviceReady(d)||(d?.state_age_ms??d?.age_ms??Infinity)>15000||t.subtask_name!==a?.tag;

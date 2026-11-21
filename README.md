@@ -14,7 +14,7 @@ An OrcaSlicer plugin for A1 / P1S queues, per-plate filament mapping, object ski
 
 | Component / 组件 | Current source version / 当前源码版本 |
 | --- | --- |
-| Queue plugin / 队列插件 | **0.7.16** · build **20261121.1** |
+| Queue plugin / 队列插件 | **0.7.17** · build **20261121.2** |
 | Connection adapter / 连接适配器 | **0.7.6** · Open Bamboo **0.2.49** compatibility preview |
 | Platform / 平台 | Windows x64 · OrcaSlicer **2.5.0 beta** |
 
@@ -27,6 +27,16 @@ An OrcaSlicer plugin for A1 / P1S queues, per-plate filament mapping, object ski
 *截图使用当前真实页面和合成演示数据，不包含真实账号、设备编号或打印记录。界面支持简体中文和英文，默认简体中文。 / Screenshots show the actual current UI with synthetic demo data, not real accounts, printer IDs or print records. The UI supports Simplified Chinese and English, with Simplified Chinese as the default.*
 
 <a id="zh-cn"></a>
+
+### Open Bamboo 标准接口只读接入 / Standard API observation (0.7.17)
+
+插件现在识别 Open Bamboo 原生联网库的 `obn_queue_call_v1` / `obn_queue_free_v1`。若已加载的旧队列桥接可用，继续使用原桥接；否则，当已加载的联网库提供新接口时，启用**只读连接**。只绑定 Orca 已加载的模块，不加载第二个联网库、不读取账号凭据、不另行登录。
+
+只读模式展示多台打印机状态、温度和 AMS，读取有界事件流，并处理会话变化、客户端过期、限流和事件游标过期。当前不会通过新接口发送打印、暂停、停止、跳过或换盘指令；只读状态也不会驱动已有队列的自动完成判定。页面会明确说明限制。Open Bamboo 0.2.58 发布记录包含此接口，但需要实际加载包含接口的联网库，单看插件版本不能证明当前 DLL 已更新。
+
+当前支持 Windows 已加载模块的发现；尚未声称支持 macOS/Linux。新接口目前没有喷嘴规格、完整错误/HMS 信息和发送耗材映射能力，缺少的字段保持未知。状态新鲜度以原生回报时间为准，网页刷新不会延长状态有效期。支持同时观察至多 32 台设备，并遵守上游更小的限额；超限明确报错，不静默忽略设备。
+
+The consumer binds the versioned C JSON API on the library Orca already loaded. A working legacy queue bridge remains the selected provider; otherwise the standard API enables **read-only observation**, without a second networking library or login. It reads multi-printer status, temperatures, AMS and bounded events, handles session/client/cursor changes, and releases only its own observer client on close. No print/control commands are sent, and this stream cannot complete or advance existing queue jobs. Missing nozzle, fault and control fields remain unknown. Windows discovery is implemented; macOS/Linux and live-printer acceptance are not yet verified. See [integration notes](docs/open-bamboo-api-v1-integration.md).
 
 ### 按盘暂停 / Pause after a plate (0.7.16)
 

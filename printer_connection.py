@@ -21,7 +21,7 @@ class PrinterConnection:
         if self._closed:
             return
         self._closed = True
-        if self.mode == 'owned_cloud':
+        if self.mode == 'owned_cloud' or getattr(self.native, 'owns_observation_client', False):
             close = getattr(self.native, 'close', None)
             if close is not None:
                 close()
@@ -135,7 +135,9 @@ class PrinterConnection:
                 devices.append(device)
             records=raw.get('commands',[])
             commands=[{k:v for k,v in r.items() if k in ('request_id','device_id','action','tag','status','stage','progress','code') and type(v) in (str,int,float)} for r in records if isinstance(r,dict)] if isinstance(records,list) and len(records)<=4096 else []
-            return dict(available=True, can_submit=raw.get('can_submit') is True and raw.get('prototype') is not True, devices=devices, commands=commands,
+            return dict(available=raw.get('available', True) is True, can_submit=raw.get('can_submit') is True and raw.get('prototype') is not True and raw.get('read_only') is not True, devices=devices, commands=commands,
+                        read_only=raw.get('read_only') is True,
+                        provider_kind='open_bamboo_api_v1' if raw.get('provider_kind')=='open_bamboo_api_v1' else 'legacy',
                         connection_mode=self.mode,
                         material_mapping_ready=raw.get('material_mapping_ready') is True,
                         upload_busy=raw.get('upload_busy') is True,

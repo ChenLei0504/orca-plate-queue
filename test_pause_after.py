@@ -12,6 +12,18 @@ class PauseAfterTests(unittest.TestCase):
     status = fixtures.EngineTest.status
     finish = fixtures.EngineTest.finish
 
+    def test_read_only_observations_never_finish_or_control_existing_task(self):
+        self.begin(2)
+        before = copy.deepcopy(self.transport.requests)
+        connection = self.transport.snapshot()
+        connection.update(read_only=True, can_submit=False)
+        connection['devices'][0]['telemetry'].update(gcode_state='FINISH', mc_percent=100)
+        self.s.tick(connection)
+        self.assertIsNotNone(self.s.data['active'])
+        self.assertEqual(self.transport.requests, before)
+        with self.assertRaises(ValueError): self.s.control(connection, 'pause')
+        self.assertEqual(self.transport.requests, before)
+
     def test_current_plate_finishes_without_swap_or_next_submit(self):
         active = self.begin(2)
         before = copy.deepcopy(self.transport.requests)

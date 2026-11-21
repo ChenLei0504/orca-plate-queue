@@ -206,6 +206,8 @@ class QueueService:
         return [j for j in self.data['jobs'] if j['status'] == '等待']
 
     def _device(self, connection):
+        if connection.get('read_only'):
+            raise ValueError('当前为 Open Bamboo 只读连接，不能启动、恢复或控制打印队列。')
         d = find_device(connection, self.data['device_id'])
         if not connection.get('available') or not d or not d['online'] or not d['cloud_connected'] or d['age_ms'] > 15000:
             raise ValueError('打印机断线、云端会话中断或状态过期；队列已暂停。')

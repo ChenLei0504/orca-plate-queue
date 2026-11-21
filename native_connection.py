@@ -8,6 +8,7 @@ import json
 import os
 import time
 from printer_models import canonical_model
+from open_bamboo_api import OpenBambooReadOnly
 
 
 class NativeBridgeBindingError(RuntimeError):
@@ -15,8 +16,10 @@ class NativeBridgeBindingError(RuntimeError):
 
 
 class NativeQueueBridge:
+    owns_observation_client = True
     def __init__(self):
         self._dll = None
+        self._readonly = None
         self._refresh_at = -1000.0
         self.watch_id = ''
         self.watch_ids = set()
@@ -34,6 +37,7 @@ class NativeQueueBridge:
         if not kernel.GetModuleHandleW('OrcaSlicer.dll'):
             raise RuntimeError('请在 Orca 内使用连接桥接。')
         candidates=[]
+        json_candidates=[]
         independent_seen=False
         seen=set()
         for name in ('orca_plate_queue.dll','bambu_networking_02.03.00.dll','bambu_networking_02.08.01.dll','bambu_networking_02.08.04.dll','bambu_networking_02.09.01.dll','bambu_networking.dll'):
@@ -52,6 +56,8 @@ class NativeQueueBridge:
                 raise NativeBridgeBindingError(
                     '无法绑定 Orca 已加载的连接组件（'+type(exc).__name__+'）。'
                     '请更新队列插件并完整退出、重启 Orca。') from None
+            if hasattr(loaded, 'obn_queue_call_v1') and hasattr(loaded, 'obn_queue_free_v1'):
+                json_candidates.append(loaded)
             try:
                 loaded.obn_queue_abi_version_v1.restype=ctypes.c_uint32
                 if loaded.obn_queue_abi_version_v1()!=1:continue
@@ -68,6 +74,14 @@ class NativeQueueBridge:
         attached=[dll for active,dll in candidates if active]
         if len(attached)>1:
             raise RuntimeError('检测到多个联网实例，请正常退出并重启 Orca 后重试。')
+        if not attached and json_candidates:
+            observers = [(dll, OpenBambooReadOnly(dll)) for dll in json_candidates]
+            ready = [(dll, observer) for dll, observer in observers if observer.capabilities()['session_state'] == 'ready']
+            choices = ready or observers
+            if len(choices) != 1:
+                raise RuntimeError('检测到多个联网实例，请正常退出并重启 Orca 后重试。')
+            self._dll, self._readonly = choices[0]
+            return self._dll
         if not candidates:
             raise RuntimeError('尚未加载队列桥接。若刚更新 Open Bamboo，请先完成其联网库更新，再退出 Orca，运行连接适配器重新适配并重启。')
         if not attached:
@@ -91,7 +105,14 @@ class NativeQueueBridge:
         self._dll = dll
         return dll
 
+    def close(self):
+        if self._readonly is not None:
+            self._readonly.close()
+
     def refresh(self):
+        self._load()
+        if self._readonly is not None:
+            return self._readonly.refresh()
         if self.watch_ids or self.watch_id:
             try:
                 self.command(dict(action='watch_many', request_id='watch_queue_devices', device_ids=self._watchable_ids))
@@ -105,6 +126,8 @@ class NativeQueueBridge:
 
     def command(self, request):
         dll = self._load()
+        if self._readonly is not None:
+            return self._readonly.command(request)
         if request.get('action') == 'submit':
             try:
                 revision=dll.obn_queue_material_revision_v1
@@ -126,6 +149,8 @@ class NativeQueueBridge:
 
     def snapshot(self):
         dll = self._load()
+        if self._readonly is not None:
+            return self._readonly.snapshot(self.watch_ids)
         needed = dll.obn_queue_snapshot_v1(None,0)
         for _ in range(3):
             if not 0 < needed <= 2*1024*1024+1:
