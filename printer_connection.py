@@ -35,6 +35,15 @@ class PrinterConnection:
         if getattr(self.host,'queue_bridge_v1',None) is None:
             self.native.refresh()
 
+    def observe_printer_task(self, binding):
+        self._ensure_open()
+        observer=getattr(getattr(self.host,'queue_bridge_v1',None) or self.native,'observe_printer_task',None)
+        return observer(binding) if observer else None
+
+    def observe_submission(self, binding):
+        self._ensure_open()
+        return (getattr(self.host, 'queue_bridge_v1', None) or self.native).observe_submission(binding)
+
     def command(self, request):
         self._ensure_open()
         if self.mode == 'owned_cloud':
@@ -103,6 +112,32 @@ class PrinterConnection:
                 device['model'] = canonical_model(device['model']) or device['model']
                 device['slots'] = slots
                 device['supported_options'] = list(dict.fromkeys(supported))
+                if raw.get('standard_api') is True:
+                    for field, allowed in (('command_kinds', ('print','pause','resume','stop')), ('supply_modes', ('ams','external','none'))):
+                        values = row.get(field, [])
+                        if not isinstance(values,list) or any(v not in allowed for v in values):
+                            raise ValueError('Open Bamboo 接口能力无效。')
+                        device[field] = list(values)
+                    jid = row.get('standard_job_id', '')
+                    generation = row.get('connection_generation', '')
+                    if not isinstance(jid,str) or len(jid)>128 or not isinstance(generation,str) or len(generation)>128:
+                        raise ValueError('Open Bamboo 任务状态无效。')
+                    standard_state = row.get('standard_state', 'unknown')
+                    if standard_state not in ('idle', 'busy', 'offline', 'unknown'):
+                        raise ValueError('Open Bamboo 设备状态无效。')
+                    device.update(standard_job_id=jid, connection_generation=generation, standard_state=standard_state)
+                    observed = row.get('observed_job')
+                    if observed is not None and not isinstance(observed,dict):
+                        raise ValueError('Open Bamboo 任务状态无效。')
+                    device['observed_job'] = None
+                    if observed is not None:
+                        safe_job = {}
+                        for field,limit in (('job_key',128),('task_tag',256),('state',128)):
+                            value = observed.get(field)
+                            if value is not None and (not isinstance(value,str) or len(value)>limit):
+                                raise ValueError('Open Bamboo 任务状态无效。')
+                            safe_job[field] = value
+                        device['observed_job'] = safe_job
                 telemetry = row.get('telemetry',{})
                 if not isinstance(telemetry,dict):
                     raise ValueError('设备状态格式错误。')
@@ -136,6 +171,8 @@ class PrinterConnection:
             records=raw.get('commands',[])
             commands=[{k:v for k,v in r.items() if k in ('request_id','device_id','action','tag','status','stage','progress','code') and type(v) in (str,int,float)} for r in records if isinstance(r,dict)] if isinstance(records,list) and len(records)<=4096 else []
             return dict(available=raw.get('available', True) is True, can_submit=raw.get('can_submit') is True and raw.get('prototype') is not True and raw.get('read_only') is not True, devices=devices, commands=commands,
+                        standard_api=raw.get('standard_api') is True,
+                        submission_scope=raw.get('submission_scope') if isinstance(raw.get('submission_scope'),str) and 0<len(raw['submission_scope'])<=128 else None,
                         read_only=raw.get('read_only') is True,
                         provider_kind='open_bamboo_api_v1' if raw.get('provider_kind')=='open_bamboo_api_v1' else 'legacy',
                         connection_mode=self.mode,

@@ -1,3 +1,5 @@
+0.7.18 发布准备：运行 python build_public_release.py，附件使用 public-release-0.7.18/Orca_Plate_Queue_win_x86_64.whl，标签 v0.7.18，文案见 docs/releases/v0.7.18.md。标准接口版本不附带连接适配器。
+
 Orca Plate Queue：GitHub 自动发布配置
 
 官方说明：https://cloud.orcaslicer.com/wiki/#publish-from-github
@@ -32,7 +34,7 @@ Orca Plate Queue：GitHub 自动发布配置
 - 从本次公开 GitHub Release 下载指定名称的 wheel，检查内部版本、文件清单、RECORD 哈希。
 - 不导入、不运行下载的插件，不连接打印机。
 - 检查通过后才向 GitHub 请求短期 OIDC 凭据，使用官方接口上传插件与更新说明。
-- 只上传 wheel 到 Orca Cloud。连接组件继续由用户在 GitHub 下载、单独安装。
+- 只上传 wheel 到 Orca Cloud。标准接口无需额外连接组件；历史适配器不属于本次发布包。
 - 不在队列插件运行时增加任何发布、下载或安装能力。
 - 不自动重试提交，避免网络中断时不清楚服务端是否已经接受发布。
 - 当前仅配置此公开仓库及 X.Y.Z 正式版本标签；将 Release 标记为 prerelease 仍会触发发布。

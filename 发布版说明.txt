@@ -1,77 +1,34 @@
-0.7.15 / 20261119.1
-修复已保存换盘文件仍笼统要求配置换盘的问题。
-新增已逐项核对的 A1 0.4 mm 01.11.11 Y40 换盘文件指纹，按纯机械任务处理；其他文件仍保留耗材校验。
-换盘文件、耗材配置、设备/装料就绪分别显示具体原因。
-更新后对已保存的新换盘文件再点一次“保存并校验”。连接适配器仍为 0.7.6，无需重装。
-未执行真实换盘；指令分类不代表机械套件适配或到位验收。
+# Orca Plate Queue v0.7.18
 
-Orca Plate Queue 0.7.14 · build 20261116.1
-Open Bamboo 0.2.49 / Orca 2.5.1 兼容修复
+正式版 · 构建 20261201.3 / Stable release · build 20261201.3
 
-本版必须配合连接适配器 0.7.6。增加新版接口及 02.09.01 入口识别，安装器支持 Orca 数据目录与程序目录分别适配和恢复。保留原核心、账号和队列；不捆绑 Open Bamboo 核心。
-退出 Orca 后完整解压适配器，先检查数据目录；如果安装目录也有联网库，再选择安装目录检查并适配。受保护目录可能需要管理员权限。完成后安装队列 wheel，重启 Orca。
-核心版本更新仍可能覆盖桥接，需要重新适配。实际设备验证与离线测试区分记录。
+## 中文
 
-Requires adapter 0.7.6 for Open Bamboo 0.2.49. Adds new exports and 02.09.01 discovery, plus separate data/program-directory adaptation and restore. User cores are preserved, not redistributed. Close Orca before adapting, then install the queue wheel and restart. Updates can overwrite bridges; real-device acceptance remains required.
+基于 0.7.18a12 整理。用户已实机确认 A1 可以完成“打印 → 自动换盘 → 下一盘打印”。保留该版本的任务判断与编排逻辑。
 
-以下是历史版本说明 / Historical notes follow:
+- 通过 Open Bamboo 标准接口发送任务，复用 Orca 已加载的联网库和 Bambu Cloud 会话，无需额外队列连接适配器，保留 Handy 使用方式。
+- 修复打印完成后卡在“等待结束确认”、没有换盘的问题；协调原生完成回报与插件自己的本盘运行记录，阻止上一盘的完成回报提前结束新任务。
+- 修复连接编号格式不一致、短换盘任务在两次轮询之间启动并结束的识别问题。
+- 保留原切片耗材编号，支持稀疏编号映射至 AMS / AMS Lite；未使用的尾项由原生接口省略。
+- 支持本盘或指定盘完成后暂停；多台打印机各自排队，P1S 仍需手动换板确认。
+- 安装包不包含联网 DLL、安装器、账号、队列数据或换盘 3MF。
 
-Orca Plate Queue 0.7.13 · build 20261105.1
-断线自动恢复 / Automatic reconnect recovery
+安装：Windows x64；先安装并启用 Open Bamboo 0.2.66 或更新版，完成其联网库更新。待当前队列结束后安装本次 WHL，完整重启 Orca，确认页面显示 0.7.18 / 20261201.3。实际功能按已加载库的能力开放，旧只读接口不会执行打印。
 
-0.7.13 修复连接异常超过一分钟后队列不再自动恢复的问题。打印中、换盘中和两盘之间均持续读取连接状态；恢复后先核对原任务，不重发已提交任务。只有可靠完成回报才继续换盘；设备故障、任务冲突、完成记录不明和人工确认仍保留原处理。断线时主动暂停不会自动恢复。
-Queues keep polling through long connection gaps and reconcile the original task before proceeding. Accepted jobs are never resent. Faults, conflicting/missing completion evidence and manual plate confirmation still require attention. Explicit pauses remain paused.
-请等当前打印结束后再更新并重启 Orca。连接适配器仍为 0.7.5，无需重装。本版本不阻止电脑睡眠；退出 Orca 后仍需人工核对任务。真实过夜断线验收待安装后进行。
+旧桥接仍可兼容；已有任务和配置保持原存储格式。重启后如有未核对任务，请核对后恢复，勿重复加入已发送任务。电脑和 Orca 必须持续运行。换盘 3MF 由用户提供并确认适合自己的机器与机构。
 
-长路径复查 / Long-path follow-up
+验证范围：A1 打印、自动换盘和后续打印由用户确认；这不代表全部机型、固件、换盘机构或长时间无人值守运行均已验证。macOS/Linux 尚未支持。零件跳过与控制按钮仍取决于联网库实际能力。
 
-0.7.12 继续缩短新增打印机数据库、上传暂存、语言设置临时文件和模型/换盘缓存路径。完整文件哈希校验和打印机隔离保持启用。
-已有数据库与任务路径不搬动；过深的宿主目录、旧长路径和 Orca 的权限/卸载行为仍可能需要处理。适配器仍为 0.7.5，无需重装。实际 Orca 弹窗待安装后核对。
-Shorter new database, upload, preference and cache paths; full hash checks and printer isolation remain. Existing databases/task paths are retained. Deep host roots, legacy paths and host audit/uninstall behavior remain limitations. Keep adapter 0.7.5. Actual Orca prompts require verification after installation.
+## English
 
-导入缓存权限修复 / Import cache permission fix
+Promotes the user-tested 0.7.18a12 behavior to a stable release. The user confirmed the A1 print → plate change → next print sequence.
 
-0.7.11 缩短云端安装后多打印机的新缓存路径，减少因 Windows 长路径前缀导致的逐个临时文件授权。
-旧队列数据库和已有任务路径保持不变；新缓存仍在插件私有存储内，按打印机隔离，并校验所属队列。
-没有关闭 Orca 权限审核，也没有请求整盘或用户目录权限。用户选择的外部文件仍按 Orca 规则授权。
-已按报告中的目录长度验证连续导入、旧任务重载和缓存隔离。真实 Orca 弹窗行为待安装后核对。
-请等当前打印结束后再更新队列插件。连接适配器继续使用 0.7.5。
+- Submit through the Open Bamboo standard API using Orca's loaded library and Bambu Cloud session; no extra queue adapter is needed for this path. Handy remains usable.
+- Fix completed prints stuck waiting for confirmation. Coordinate native receipts with the queue's own job history, preventing a previous plate's completion from finishing a new job.
+- Normalize connection-generation identifiers and handle short plate-change jobs that start and finish between polls.
+- Preserve original filament IDs for sparse AMS / AMS Lite mappings. The native API omits trailing unused entries.
+- Retain independent printer queues and pause-after-plate controls. P1S requires a manual plate change and confirmation.
 
-0.7.11 shortens new per-printer cache paths under plugin-private storage to avoid per-file prompts caused by extended Windows paths in cloud installs. Existing task paths are preserved; cache ownership and printer isolation are checked. Orca audit enforcement and external-file authorization remain in place. Actual prompt behavior requires verification in Orca after installation.
+Windows x64 only. Enable Open Bamboo 0.2.66 or later and finish its library update. After running queues finish, install the attached WHL, restart Orca and verify 0.7.18 / 20261201.3. Features are gated by the loaded library's capabilities. Existing legacy bridges remain supported; queue storage is unchanged. Reconcile unfinished tasks after restart without resending them.
 
-设备状态修复 / Printer status fix
-
-0.7.10 修复已建立队列但没有活动任务时，将实际打印中的设备显示为“空闲”的问题。
-左侧打印机卡片与右侧状态统一使用设备实时回报；队列等待换板、核对等提示单独显示。
-状态过期显示“等待回报”，未知状态不判断为空闲；非本队列启动的打印显示实际状态和进度，不自动接管。
-本次仅更新队列插件，连接适配器继续使用 0.7.5。当前正在打印时，请等待打印结束后再安装或重启 Orca。
-
-0.7.10 fixes an existing but inactive queue incorrectly showing a busy printer as idle.
-Fleet and device panels now use fresh printer telemetry; queue notices remain separate. Stale reports show Waiting for status. External tasks display status and progress without being adopted or controlled.
-Only the queue wheel needs updating; keep adapter 0.7.5. Wait until the current print finishes before installing or restarting Orca.
-
-Open Bamboo 0.2.45 compatibility remains unchanged.
-
-0.7.9 基于 0.7.8 的队列桥接方案，新增 Open Bamboo 0.2.45 兼容适配包。连接适配器 0.7.5 保留用户已安装的兼容 Open Bamboo 核心，继续复用 Orca 首页的 Bambu Cloud 登录；不需要独立云登录。
-
-安装：
-1. 在 Open Bamboo 页面安装 / 更新联网库。插件列表版本更新不等于核心已更新。
-2. 保存工程并完整退出 Orca。
-3. 完整解压 Orca-Queue-Connection-0.7.5-Windows-x64.zip，打开 OrcaQueueConnectionSetup.exe，检查后安装 / 重新适配。
-4. 启动 Orca，安装或启用本包 0.7.13 队列 wheel。页面构建应为 20261105.1。
-5. 继续使用 Orca 首页 Bambu Cloud 登录，核对打印机温度及 AMS 后再由用户开始测试打印。
-
-Open Bamboo 将来更新可能覆盖桥接入口；届时退出 Orca 后重新适配。适配器不常驻，不自动更换联网库，不改动账号和队列。
-
-已验证：0.2.45 源码 32e31a3 的公开 ABI 头文件、导出函数签名；四个入口的虚拟 SDK 测试；实际 DLL 副本的安装、保留和恢复。
-尚未验证：本次新版核心下的真实打印、AMS 进料、打印完成后换盘、Handy 同时在线。
-本包为本地验证产物，尚未推送 GitHub 或发布云市场。
-
-保留 0.7.8 既有任务功能：A1 / P1S 独立队列、模型预览、耗材与份数配置、拖拽排序、任务删除、零件跳过、中断核对、中文 / English。
-A1 自动换盘需要自行配备兼容机构和换盘文件；P1S 手动清板后确认继续。电脑与 Orca 必须保持运行。
-
-English
-Use queue 0.7.11 with connection adapter 0.7.5 and the installed Open Bamboo 0.2.45 core. Update the library in Open Bamboo, exit Orca, extract the adapter ZIP, Check, Install / Readapt, restart and activate the queue wheel. Continue using Orca's Bambu Cloud login.
-The adapter preserves the compatible installed core. Future Open Bamboo updates may require readaptation. No private cloud sign-in is required.
-Offline ABI, fake-SDK forwarding and actual-binary copy/restore tests passed. Real printing, AMS feed, plate changes and concurrent Handy access remain pending. This local candidate has not been published.
-AGPL-3.0-or-later; corresponding source, original baseline source and notices are included. Independent community project, no official endorsement.
+No networking binaries, installer, credentials, queue data or plate-change 3MF are bundled. Keep the computer and Orca running. Users supply a 3MF suitable for their printer and mechanism. The reported A1 test does not establish compatibility with every printer, firmware or mechanism, or unattended endurance. macOS/Linux are not supported; object skipping and controls depend on library capabilities.

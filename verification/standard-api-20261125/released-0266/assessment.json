@@ -1,0 +1,257 @@
+{
+  "revision": "508e51002cc0fe9129a2a7022f24aac01e9156de",
+  "status": "differences_remain",
+  "material_differences": [
+    {
+      "case": "sparse_with_trailing_unused",
+      "field": "amsMapping",
+      "legacy": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        3,
+        -1
+      ],
+      "standard": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        3
+      ]
+    },
+    {
+      "case": "sparse_with_trailing_unused",
+      "field": "amsMapping2",
+      "legacy": [
+        {
+          "amsId": 255,
+          "slotId": 255
+        },
+        {
+          "amsId": 255,
+          "slotId": 255
+        },
+        {
+          "amsId": 255,
+          "slotId": 255
+        },
+        {
+          "amsId": 255,
+          "slotId": 255
+        },
+        {
+          "amsId": 255,
+          "slotId": 255
+        },
+        {
+          "amsId": 255,
+          "slotId": 255
+        },
+        {
+          "amsId": 255,
+          "slotId": 255
+        },
+        {
+          "amsId": 255,
+          "slotId": 255
+        },
+        {
+          "amsId": 0,
+          "slotId": 3
+        },
+        {
+          "amsId": 255,
+          "slotId": 255
+        }
+      ],
+      "standard": [
+        {
+          "amsId": 255,
+          "slotId": 255
+        },
+        {
+          "amsId": 255,
+          "slotId": 255
+        },
+        {
+          "amsId": 255,
+          "slotId": 255
+        },
+        {
+          "amsId": 255,
+          "slotId": 255
+        },
+        {
+          "amsId": 255,
+          "slotId": 255
+        },
+        {
+          "amsId": 255,
+          "slotId": 255
+        },
+        {
+          "amsId": 255,
+          "slotId": 255
+        },
+        {
+          "amsId": 255,
+          "slotId": 255
+        },
+        {
+          "amsId": 0,
+          "slotId": 3
+        }
+      ]
+    },
+    {
+      "case": "sparse_with_trailing_unused",
+      "field": "amsDetailMapping",
+      "legacy": [
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": 3,
+          "filamentId": "GFG99",
+          "filamentType": "PETG",
+          "sourceColor": "FAFAFAFF",
+          "targetColor": "FAFAFAFF"
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        }
+      ],
+      "standard": [
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": 3,
+          "filamentId": "GFG99",
+          "filamentType": "PETG",
+          "sourceColor": "FAFAFAFF",
+          "targetColor": "FAFAFAFF"
+        }
+      ]
+    }
+  ],
+  "tested_narrow_open_failures": [
+    "chinese",
+    "chinese_extended",
+    "emoji",
+    "emoji_extended",
+    "latin",
+    "long_ascii"
+  ],
+  "tested_upstream_open_failures": [],
+  "actual_slurp_failures": [],
+  "path_open_mode": "os.open_path",
+  "trailing_unused_length": "unresolved_contract_question",
+  "installed_library_acceptance": "not_assessed",
+  "job_completion_correlation": "not_assessed",
+  "live_printer_acceptance": "not_assessed",
+  "scope": "Isolated source builders, checked opening expressions and extracted slurp_file only; full hash/ZIP/FTPS paths are not assessed. Wide-path controls are not evidence of an upstream fix. After upstream reader changes, update the extracting probe before assessing new evidence."
+}

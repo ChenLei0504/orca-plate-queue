@@ -1,0 +1,403 @@
+{
+  "revision": "b3f388e81704df5b65616ca4a8d9f1221d203272",
+  "status": "differences_remain",
+  "material_differences": [
+    {
+      "case": "ams_4",
+      "field": "amsDetailMapping",
+      "legacy": [
+        {
+          "ams": 3,
+          "filamentId": "GFG99",
+          "filamentType": "PETG",
+          "sourceColor": "FAFAFAFF",
+          "targetColor": "FAFAFAFF"
+        }
+      ],
+      "standard": []
+    },
+    {
+      "case": "ams_two_materials",
+      "field": "amsDetailMapping",
+      "legacy": [
+        {
+          "ams": 3,
+          "filamentId": "GFG99",
+          "filamentType": "PETG",
+          "sourceColor": "FAFAFAFF",
+          "targetColor": "FAFAFAFF"
+        },
+        {
+          "ams": 1,
+          "filamentId": "GFG99",
+          "filamentType": "PETG",
+          "sourceColor": "FAFAFAFF",
+          "targetColor": "FAFAFAFF"
+        }
+      ],
+      "standard": []
+    },
+    {
+      "case": "external",
+      "field": "amsDetailMapping",
+      "legacy": [
+        {
+          "ams": -1,
+          "filamentId": "GFG99",
+          "filamentType": "PETG",
+          "sourceColor": "FAFAFAFF",
+          "targetColor": "FAFAFAFF"
+        }
+      ],
+      "standard": []
+    },
+    {
+      "case": "second_ams",
+      "field": "amsDetailMapping",
+      "legacy": [
+        {
+          "ams": 6,
+          "filamentId": "GFG99",
+          "filamentType": "PETG",
+          "sourceColor": "FAFAFAFF",
+          "targetColor": "FAFAFAFF"
+        }
+      ],
+      "standard": []
+    },
+    {
+      "case": "sparse_source_9",
+      "field": "amsMapping2",
+      "legacy": [
+        {
+          "amsId": 255,
+          "slotId": 255
+        },
+        {
+          "amsId": 255,
+          "slotId": 255
+        },
+        {
+          "amsId": 255,
+          "slotId": 255
+        },
+        {
+          "amsId": 255,
+          "slotId": 255
+        },
+        {
+          "amsId": 255,
+          "slotId": 255
+        },
+        {
+          "amsId": 255,
+          "slotId": 255
+        },
+        {
+          "amsId": 255,
+          "slotId": 255
+        },
+        {
+          "amsId": 255,
+          "slotId": 255
+        },
+        {
+          "amsId": 0,
+          "slotId": 3
+        }
+      ],
+      "standard": [
+        {
+          "amsId": 255,
+          "slotId": 0
+        },
+        {
+          "amsId": 255,
+          "slotId": 0
+        },
+        {
+          "amsId": 255,
+          "slotId": 0
+        },
+        {
+          "amsId": 255,
+          "slotId": 0
+        },
+        {
+          "amsId": 255,
+          "slotId": 0
+        },
+        {
+          "amsId": 255,
+          "slotId": 0
+        },
+        {
+          "amsId": 255,
+          "slotId": 0
+        },
+        {
+          "amsId": 255,
+          "slotId": 0
+        },
+        {
+          "amsId": 0,
+          "slotId": 3
+        }
+      ]
+    },
+    {
+      "case": "sparse_source_9",
+      "field": "amsDetailMapping",
+      "legacy": [
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": 3,
+          "filamentId": "GFG99",
+          "filamentType": "PETG",
+          "sourceColor": "FAFAFAFF",
+          "targetColor": "FAFAFAFF"
+        }
+      ],
+      "standard": []
+    },
+    {
+      "case": "sparse_with_trailing_unused",
+      "field": "amsMapping",
+      "legacy": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        3,
+        -1
+      ],
+      "standard": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        3
+      ]
+    },
+    {
+      "case": "sparse_with_trailing_unused",
+      "field": "amsMapping2",
+      "legacy": [
+        {
+          "amsId": 255,
+          "slotId": 255
+        },
+        {
+          "amsId": 255,
+          "slotId": 255
+        },
+        {
+          "amsId": 255,
+          "slotId": 255
+        },
+        {
+          "amsId": 255,
+          "slotId": 255
+        },
+        {
+          "amsId": 255,
+          "slotId": 255
+        },
+        {
+          "amsId": 255,
+          "slotId": 255
+        },
+        {
+          "amsId": 255,
+          "slotId": 255
+        },
+        {
+          "amsId": 255,
+          "slotId": 255
+        },
+        {
+          "amsId": 0,
+          "slotId": 3
+        },
+        {
+          "amsId": 255,
+          "slotId": 255
+        }
+      ],
+      "standard": [
+        {
+          "amsId": 255,
+          "slotId": 0
+        },
+        {
+          "amsId": 255,
+          "slotId": 0
+        },
+        {
+          "amsId": 255,
+          "slotId": 0
+        },
+        {
+          "amsId": 255,
+          "slotId": 0
+        },
+        {
+          "amsId": 255,
+          "slotId": 0
+        },
+        {
+          "amsId": 255,
+          "slotId": 0
+        },
+        {
+          "amsId": 255,
+          "slotId": 0
+        },
+        {
+          "amsId": 255,
+          "slotId": 0
+        },
+        {
+          "amsId": 0,
+          "slotId": 3
+        }
+      ]
+    },
+    {
+      "case": "sparse_with_trailing_unused",
+      "field": "amsDetailMapping",
+      "legacy": [
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": 3,
+          "filamentId": "GFG99",
+          "filamentType": "PETG",
+          "sourceColor": "FAFAFAFF",
+          "targetColor": "FAFAFAFF"
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        }
+      ],
+      "standard": []
+    }
+  ],
+  "tested_narrow_open_failures": [
+    "chinese",
+    "chinese_extended",
+    "emoji",
+    "emoji_extended",
+    "latin",
+    "long_ascii"
+  ],
+  "trailing_unused_length": "unresolved_contract_question",
+  "installed_library_acceptance": "not_assessed",
+  "job_completion_correlation": "not_assessed",
+  "live_printer_acceptance": "not_assessed",
+  "scope": "Isolated source builders and narrow-open expressions only. Wide-path controls are not evidence of an upstream fix. After upstream reader changes, update the extracting probe before assessing new evidence."
+}

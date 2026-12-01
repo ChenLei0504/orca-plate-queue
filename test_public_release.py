@@ -56,6 +56,7 @@ class PublicReleaseTests(unittest.TestCase):
                 self.assertNotIn(private,self.archive.read(name).decode())
         self.assertIn("DEFAULT_SWAP_FILE = ''",self.archive.read('orca_plate_queue/swap_support.py').decode())
 
+    @unittest.skipUnless(INSTALLER.exists(), 'Standard API release has no connection installer')
     def test_installer_has_exact_native_components_and_full_source(self):
         with zipfile.ZipFile(INSTALLER) as archive:
             prefix='Orca-Queue-Connection-'+CONNECTION_VERSION+'/'

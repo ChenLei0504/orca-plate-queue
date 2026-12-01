@@ -27,7 +27,11 @@ SOURCES=['build_plugin.py','build_public_release.py','printer_models.py',
 SOURCES+=['vendor/open-bamboo-21e0483.zip','test_cache_permissions.py','native/verify_upstream_compatibility.py','docs/open-bamboo-0.2.45-compatibility.md']
 SOURCES+=['ConnectionCompatibility.cs','ConnectionCompatibilityTests.cs','build_compatible_connection.py','native/test_compatible_bridges.py','兼容适配器说明.txt']
 SOURCES+=['docs/standalone-cloud.md','test_connection_provider.py','native/owned_cloud.cpp','native/test_owned_backend.cpp','native/test_owned_cloud.py','native/public-build/02.08.04/forwarders.inc']
-SOURCES+=['test_pause_after.py','open_bamboo_api.py','test_open_bamboo_api.py','docs/open-bamboo-api-v1-integration.md']
+SOURCES += ['completion_policy.py','local_task_monitor.py','test_local_task_monitor.py','docs/queue-architecture.md']
+SOURCES += ['test_owned_completion.py','docs/queue-owned-lifecycle.md','test_sparse_material_preview.py','test_observation_pipeline.py', 'test_correlated_pipeline.py', 'docs/stage3-integration-20261130.md']
+SOURCES += ['verification/standard-api-20261125/legacy-mapping.inc']
+SOURCES += ['verification/standard-api-20261125/'+revision+'/'+name for revision in ('released','merged','released-0265','released-0266') for name in ('mapping-input.json','mapping-results.json','paths-results.json','source-manifest.json','summary.json')]
+SOURCES+=['docs/standard-api-compatibility-20261126.md','verification/standard-api-20261125/released-0266/assessment.json','tools/assess_standard_api_probe.py','test_probe_assessment.py','verification/standard-api-20261125/released-0265/assessment.json','test_stage3_preview.py','tools/build_stage3_preview.py','tools/compare_standard_api.py','docs/standard-api-compatibility-20261125.md','docs/pr10-consumer-review-20261124.md','test_none_swap.py','test_single_swap_test.py','open_bamboo_commands.py','test_stage3_commands.py','test_standard_lifecycle.py','test_refill_recovery.py','test_pause_after.py','open_bamboo_api.py','test_open_bamboo_api.py','docs/open-bamboo-api-v1-integration.md']
 SOURCES+=['docs/provider-contract.md','native/queue_provider_api.h','native/queue_sidecar.cpp','native/build_sidecar.py','native/test_sidecar.cpp']
 SOURCES+=['native/'+name for name in ('build_bridge.py','build_public_bridges.py','queue_bridge.cpp',
     'queue_commands.inc','queue_cache.cpp','queue_cache.hpp','queue_models.hpp','test_cache.cpp',
@@ -61,8 +65,8 @@ def archive_bytes(entries):
 
 def runtime_entries():
     modules=['local_paths','queue_core','object_preview','printer_models','swap_support','queue_domain',
-        'open_bamboo_api','native_connection','printer_connection','queue_imports','task_monitor','queue_engine',
-        'queue_fleet','page_assets','page_preferences','release_info']
+        'open_bamboo_api','open_bamboo_commands','native_connection','printer_connection','queue_imports','task_monitor','queue_engine',
+        'queue_fleet','local_task_monitor','completion_policy','page_assets','page_preferences','release_info']
     entries={}
     for name in modules+['plugin_runtime']:
         source=public_source((ROOT/(name+'.py')).read_text(encoding='utf8'))
@@ -92,11 +96,11 @@ def wheel_bytes(package,license_text,notice):
     dist='orca_plate_queue-'+QUEUE_VERSION+'.dist-info/'
     package[dist+'METADATA']=(
         'Metadata-Version: 2.4\nName: orca-plate-queue\nVersion: '+QUEUE_VERSION+'\n'
-        'Summary: A1/P1S queues using a separately installed Orca connection bridge\n'
+        'Summary: A1/P1S queues using the Open Bamboo standard API\n'
         'Author: Orca Plate Queue contributors\nRequires-Python: >=3.12\n'
         'Import-Name: orca_plate_queue\nLicense-Expression: AGPL-3.0-or-later\n'
         'License-File: LICENSE\nLicense-File: NOTICE\nDescription-Content-Type: text/plain; charset=UTF-8\n\n'
-        'Windows x64. Networking bridge installation and restoration are separate from this queue plugin.\n'
+        'Windows x64. Uses the networking library and session already loaded by Orca; no adapter installation is required for the standard API.\n'
         'Runtime preferred source is included as readable Python and page assets; no DLLs or development scripts are bundled.\n').encode()
     package[dist+'WHEEL']=b'Wheel-Version: 1.0\nGenerator: OrcaPlateQueue\nRoot-Is-Purelib: true\nTag: py3-none-any\n'
     package[dist+'top_level.txt']=b'orca_plate_queue\n'
@@ -267,4 +271,6 @@ def main(upstream_wheel=None):
     print('Prepared split release: '+str(OUT))
 
 
-if __name__=='__main__':main(Path(sys.argv[1]) if len(sys.argv)>1 else None)
+if __name__=='__main__':
+    from tools.build_standard_release import build_release
+    print(build_release(ROOT, OUT))

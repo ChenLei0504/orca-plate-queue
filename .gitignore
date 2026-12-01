@@ -30,3 +30,8 @@ __pycache__/
 /native/owned-host-build/
 /native/owned-host-fixture/
 /standalone-dist/
+
+!/verification/standard-api-20261125/
+/verification/standard-api-20261125/*.zip
+
+/integration-dist/

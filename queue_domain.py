@@ -5,6 +5,18 @@ import re
 from printer_models import canonical_model
 
 
+# Keep the historical flag name for preview/test compatibility.
+# Promoted with the user-validated a12 mapping; original source IDs are preserved.
+STANDARD_SPARSE_PREVIEW = True
+
+def validate_standard_material_indices(ids, count):
+    if (not isinstance(ids, list) or not ids or type(count) is not int or not 1 <= count <= 128
+            or any(not isinstance(v, str) or not re.fullmatch(r'[1-9][0-9]*',v) for v in ids)
+            or len(set(ids)) != len(ids) or any(int(v) > count for v in ids)):
+        raise ValueError('切片耗材编号或总数无效，请重新导出单盘切片。')
+    if not STANDARD_SPARSE_PREVIEW and (set(ids) != {str(i+1) for i in range(len(ids))} or count != len(ids)):
+        raise ValueError('正式接口暂不支持稀疏耗材编号，请保留旧桥接或重新切片。')
+
 def blank_print_settings(device_id=''):
     return dict(device_id=device_id, source='ams', mapping={}, external_ready=False,
                 options=dict(bed_leveling=True, flow_calibration=False, timelapse=False))
@@ -137,6 +149,24 @@ def validate_print_settings(asset, settings, connection, bound_device, require_s
         raise ValueError('切片缺少明确的喷嘴规格，请重新导出。')
     if not math.isfinite(nozzle) or abs(nozzle - device['nozzle']) > .0001:
         raise ValueError('切片喷嘴与目标打印机喷嘴不一致。')
+    if asset.get('no_auto_feed'):
+        if model != 'N2S':
+            raise ValueError('无需自动进料仅用于本机 A1 换盘任务。')
+        if not connection.get('standard_api') or 'none' not in device.get('supply_modes',[]) or 'print' not in device.get('command_kinds',[]):
+            raise ValueError('当前连接不支持无需自动进料；请保留旧设置或等待接口支持。')
+        if not asset.get('sha256') or asset.get('no_auto_feed_confirmed_sha256') != asset['sha256']:
+            raise ValueError('请确认所选换盘文件适合当前打印机及换盘机构。')
+        if settings.get('source') != 'none' or settings.get('mapping') != {} or settings.get('refill'):
+            raise ValueError('无需自动进料必须使用空耗材映射，并关闭调平、校准和延时摄影。')
+        options=settings.get('options')
+        if not isinstance(options,dict) or set(options)!={'bed_leveling','flow_calibration','timelapse'} or any(v is not False for v in options.values()):
+            raise ValueError('无需自动进料必须使用空耗材映射，并关闭调平、校准和延时摄影。')
+        return dict(device_id=device_id,source='none',mapping={},options=copy.deepcopy(options))
+    if connection.get('standard_api'):
+        if asset.get('motion_only'):
+            raise ValueError('正式接口暂不支持纯机械换盘，请使用手动换板或保留旧桥接。')
+        if 'print' not in device.get('command_kinds', []) or settings.get('source') not in device.get('supply_modes', []):
+            raise ValueError('当前正式接口不支持所选打印或供料方式。')
     if asset.get('motion_only'):
         # Only the exact, inspected kit archive qualifies. Its formal G-code
         # contains mechanical movement, heater-off commands and no extrusion.
@@ -145,6 +175,8 @@ def validate_print_settings(asset, settings, connection, bound_device, require_s
     materials = asset.get('filaments', [])
     if not materials or any(not f['type'] for f in materials):
         raise ValueError('切片缺少完整耗材登记，不能发送。')
+    if connection.get('standard_api'):
+        validate_standard_material_indices([f['id'] for f in materials], asset.get('filament_count',len(materials)))
     for material in materials:
         try:
             material_nozzle = float(material['nozzle'])
@@ -191,7 +223,7 @@ def validate_print_settings(asset, settings, connection, bound_device, require_s
 def setup_report(asset, settings, connection, bound_device):
     mapping = settings.get('mapping', {}) if isinstance(settings, dict) else {}
     configured = bool(isinstance(settings, dict) and bound_device and settings.get('device_id')==bound_device
-                      and (asset.get('motion_only') or (asset.get('filaments') and isinstance(mapping,dict)
+                      and (asset.get('motion_only') or (asset.get('no_auto_feed') and asset.get('no_auto_feed_confirmed_sha256')==asset.get('sha256')) or (asset.get('filaments') and isinstance(mapping,dict)
                            and set(mapping)=={f['id'] for f in asset['filaments']} and all(isinstance(v,str) and v for v in mapping.values()))))
     try:
         validate_print_settings(asset, settings, connection, bound_device, require_ready=False)

@@ -1,0 +1,74 @@
+[
+  {
+    "acp": 936,
+    "case": "ascii",
+    "native_narrow_control": true,
+    "utf8_bytes": 55,
+    "utf8_narrow": true,
+    "utf8_wide": true,
+    "utf8_wide_extended_control": true
+  },
+  {
+    "acp": 936,
+    "case": "chinese",
+    "native_narrow_control": true,
+    "utf8_bytes": 69,
+    "utf8_narrow": false,
+    "utf8_wide": true,
+    "utf8_wide_extended_control": true
+  },
+  {
+    "acp": 936,
+    "case": "chinese_extended",
+    "native_narrow_control": true,
+    "utf8_bytes": 73,
+    "utf8_narrow": false,
+    "utf8_wide": true,
+    "utf8_wide_extended_control": true
+  },
+  {
+    "acp": 936,
+    "case": "latin",
+    "native_narrow_control": false,
+    "utf8_bytes": 56,
+    "utf8_narrow": false,
+    "utf8_wide": true,
+    "utf8_wide_extended_control": true
+  },
+  {
+    "acp": 936,
+    "case": "emoji",
+    "native_narrow_control": false,
+    "utf8_bytes": 58,
+    "utf8_narrow": false,
+    "utf8_wide": true,
+    "utf8_wide_extended_control": true
+  },
+  {
+    "acp": 936,
+    "case": "emoji_extended",
+    "native_narrow_control": false,
+    "utf8_bytes": 62,
+    "utf8_narrow": false,
+    "utf8_wide": true,
+    "utf8_wide_extended_control": true
+  },
+  {
+    "acp": 936,
+    "case": "long_ascii",
+    "native_narrow_control": false,
+    "utf8_bytes": 355,
+    "utf8_narrow": false,
+    "utf8_wide": false,
+    "utf8_wide_extended_control": true
+  },
+  {
+    "acp": 936,
+    "case": "long_ascii_extended",
+    "native_narrow_control": true,
+    "utf8_bytes": 359,
+    "utf8_narrow": true,
+    "utf8_wide": true,
+    "utf8_wide_extended_control": true
+  }
+]

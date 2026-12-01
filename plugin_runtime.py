@@ -17,7 +17,7 @@ from printer_connection import PrinterConnection
 from queue_engine import QueueService
 from queue_fleet import QueueFleet
 from queue_imports import LocalImports
-from swap_support import DEFAULT_SWAP_FILE, inspect_swap_file, swap_plan
+from swap_support import DEFAULT_SWAP_FILE, inspect_swap_file, inspect_user_swap_file, swap_plan
 from release_info import QUEUE_VERSION, QUEUE_BUILD_ID
 from page_assets import QUEUE_PAGE_HTML
 from page_preferences import PagePreferences
@@ -52,7 +52,7 @@ class PrintQueuePage(orca.pages.PagesPluginCapabilityBase):
 
     def _validate_saved_swap(self):
         saved = self._swap_settings()
-        checked = inspect_swap_file(saved['path'], saved['nozzle'])
+        checked = (inspect_user_swap_file if saved.get('no_auto_feed') else inspect_swap_file)(saved['path'], saved['nozzle'])
         if saved.get('sha256') and saved['sha256'] != checked['sha256']:
             raise ValueError('换盘文件自上次保存后已经变化；请重新选择并保存，核对后再使用。')
         return checked
@@ -368,6 +368,10 @@ class PrintQueuePage(orca.pages.PagesPluginCapabilityBase):
                                        success=True, preview=preview))
                 return
             elif action == 'preflight':
+                if data.get('swap_test') is True:
+                    self._service.check_swap_test(connection,data.get('device_id'),data.get('sha256'))
+                    self._post_state(action, request_id, '换盘试运行检查通过，尚未发送。', connection)
+                    return
                 if data.get('completion_review') is True:
                     self._service.completion_review(connection,data.get('attempt_id'))
                 elif data.get('for_start') is True:
@@ -375,6 +379,12 @@ class PrintQueuePage(orca.pages.PagesPluginCapabilityBase):
                 if data.get('completion_review') is not True:
                     self._service.preflight(connection, need_swap=data.get('swap_first') is True)
                 note = '文件、真实打印机、逐盘耗材和独立换盘任务检查通过。'
+            elif action == 'run_swap_test':
+                self._service.run_swap_test(connection,data.get('device_id'),data.get('sha256'),data.get('confirmed'),data.get('test_id'))
+                note = '已提交一次换盘试运行；不会启动后续打印。'
+            elif action == 'finish_swap_test':
+                self._service.finish_swap_test(connection,data.get('device_id'),data.get('attempt_id'),data.get('confirmed'))
+                note = '换盘试运行已人工确认完成；队列保持暂停，未发送后续任务。'
             elif action == 'start':
                 self._service.start(connection, data.get('bed_clear') is True, data.get('swap_first') is True)
                 note = '队列已启动。'
@@ -390,7 +400,7 @@ class PrintQueuePage(orca.pages.PagesPluginCapabilityBase):
                 note = '操作已提交，等待设备确认。'
             elif action == 'resume_monitor':
                 self._service.resume_monitor(connection)
-                note = '已恢复当前任务监控，没有重发文件。'
+                note = '已恢复当前任务监控，没有重发文件。' if self._service.data['running'] else self._service.data.get('reason','当前任务仍需核对。')
             elif action == 'complete_continue':
                 self._service.complete_continue(connection,data.get('attempt_id'),data.get('confirmed') is True)
                 note = '已确认本盘完成，按本机换板方式继续；未重发本盘。'
@@ -453,7 +463,15 @@ class PrintQueuePage(orca.pages.PagesPluginCapabilityBase):
                 enabled = data.get('enabled', True)
                 if type(enabled) is not bool:
                     raise ValueError('无效的换盘计划开关。')
-                checked = self._service.freeze(inspect_swap_file(path, nozzle))
+                no_feed=data.get('no_auto_feed',False)
+                if type(no_feed) is not bool:raise ValueError('无效的供料方式。')
+                if no_feed:
+                    if not connection.get('standard_api') or 'none' not in (selected_device or {}).get('supply_modes',[]) or 'print' not in (selected_device or {}).get('command_kinds',[]):
+                        raise ValueError('当前连接不支持无需自动进料；请保留旧设置或等待接口支持。')
+                    if data.get('file_suitability_confirmed') is not True:
+                        raise ValueError('请确认所选换盘文件适合当前打印机及换盘机构。')
+                checked = self._service.freeze((inspect_user_swap_file if no_feed else inspect_swap_file)(path, nozzle))
+                if no_feed:checked.update(no_auto_feed=True,no_auto_feed_confirmed_sha256=checked['sha256'])
                 device = find_device(connection, self._data['device_id'])
                 if (self._data['device_id'] and (not device or canonical_model(checked['printer']) != canonical_model(device['model']))) or (not self._data['device_id'] and canonical_model(checked['printer']) != 'N2S'):
                     raise ValueError('换盘程序的机型与当前打印机不一致。')
@@ -461,11 +479,13 @@ class PrintQueuePage(orca.pages.PagesPluginCapabilityBase):
                 if type(automatic) is not bool:
                     raise ValueError('无效的换盘继续方式。')
                 previous = self._swap_settings()
-                print_settings = (copy.deepcopy(previous['settings']) if previous.get('sha256')==checked['sha256'] and previous.get('nozzle')==checked['nozzle']
+                print_settings = (copy.deepcopy(previous['settings']) if previous.get('sha256')==checked['sha256'] and previous.get('nozzle')==checked['nozzle'] and bool(previous.get('no_auto_feed'))==no_feed
                                   else blank_print_settings(self._data['device_id']))
+                if no_feed:
+                    print_settings=dict(device_id=self._data['device_id'],source='none',mapping={},options=dict(bed_leveling=False,flow_calibration=False,timelapse=False))
                 self._commit(lambda: self._data.update(plate_mode='automatic',a1_swap=dict(checked, enabled=enabled,
                     settings=print_settings), auto_after_swap=automatic))
-                note = 'A1 换盘文件已保存并通过静态校验，尚未执行机器动作。'
+                note = '已保存文件及适用性确认；仅校验文件结构、机型和喷嘴，未验证 G-code 动作。' if no_feed else 'A1 换盘文件已保存并通过静态校验，尚未执行机器动作。'
             elif action == 'check_swap':
                 checked = self._validate_saved_swap()
                 note = '换盘文件有效：' + checked['name'] + '。机型 A1，喷嘴 ' + str(checked['nozzle']) + ' mm；未执行换盘。'

@@ -26,6 +26,8 @@ jobs:
           architecture: x64
       - name: Build plugin fixture from checked-out source
         run: python -X utf8 build_plugin.py
+      - name: Build standard API release (offline only)
+        run: python -X utf8 build_public_release.py
       - name: Runtime and Windows ctypes regression tests
         run: python -X utf8 -m unittest discover -q
       - name: Connection installer compatibility and rollback (offline only)

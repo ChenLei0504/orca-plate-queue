@@ -9,6 +9,7 @@ import os
 import time
 from printer_models import canonical_model
 from open_bamboo_api import OpenBambooReadOnly
+from open_bamboo_commands import OpenBambooCommands
 
 
 class NativeBridgeBindingError(RuntimeError):
@@ -75,7 +76,7 @@ class NativeQueueBridge:
         if len(attached)>1:
             raise RuntimeError('检测到多个联网实例，请正常退出并重启 Orca 后重试。')
         if not attached and json_candidates:
-            observers = [(dll, OpenBambooReadOnly(dll)) for dll in json_candidates]
+            observers = [(dll, OpenBambooCommands(dll)) for dll in json_candidates]
             ready = [(dll, observer) for dll, observer in observers if observer.capabilities()['session_state'] == 'ready']
             choices = ready or observers
             if len(choices) != 1:
@@ -104,6 +105,18 @@ class NativeQueueBridge:
             raise RuntimeError('当前联网库尚未包含队列桥接；请完成原生桥接安装并重开 Orca。') from None
         self._dll = dll
         return dll
+
+    def observe_printer_task(self, binding):
+        self._load()
+        if self._readonly is None or not hasattr(self._readonly, 'observe_printer_task'):
+            return None
+        return self._readonly.observe_printer_task(binding)
+
+    def observe_submission(self, binding):
+        self._load()
+        if self._readonly is None or not hasattr(self._readonly, 'observe_submission'):
+            raise RuntimeError('正式接口任务不能切换到旧桥接，请恢复原连接后核对。')
+        return self._readonly.observe_submission(binding)
 
     def close(self):
         if self._readonly is not None:

@@ -1,0 +1,1562 @@
+[
+  {
+    "case": "ams_4",
+    "legacy": {
+      "cloud": {
+        "amsDetailMapping": [
+          {
+            "ams": 3,
+            "filamentId": "GFG99",
+            "filamentType": "PETG",
+            "sourceColor": "FAFAFAFF",
+            "targetColor": "FAFAFAFF"
+          }
+        ],
+        "amsMapping": [
+          3
+        ],
+        "amsMapping2": [
+          {
+            "amsId": 0,
+            "slotId": 3
+          }
+        ],
+        "autoBedLeveling": 0,
+        "bedLeveling": false,
+        "bedType": "auto",
+        "cfg": "0",
+        "cover": "",
+        "deviceId": "fixture-a1",
+        "extrudeCaliFlag": 0,
+        "filamentSettingIds": [],
+        "flowCali": false,
+        "layerInspect": false,
+        "mode": "cloud_file",
+        "modelId": "1",
+        "nozzleInfos": [],
+        "nozzleOffsetCali": 0,
+        "oriModelId": "",
+        "oriProfileId": 0,
+        "plateIndex": 1,
+        "profileId": 1,
+        "sequence_id": "20001",
+        "timelapse": false,
+        "title": "fixture-task",
+        "useAms": true,
+        "vibrationCali": false
+      },
+      "mapping": [
+        3
+      ],
+      "mapping2": [
+        {
+          "ams_id": 0,
+          "slot_id": 3
+        }
+      ],
+      "mapping_info": [
+        {
+          "ams": 3,
+          "filamentId": "GFG99",
+          "filamentType": "PETG",
+          "sourceColor": "FAFAFAFF",
+          "targetColor": "FAFAFAFF"
+        }
+      ],
+      "use_ams": true
+    },
+    "standard": {
+      "cloud": {
+        "amsDetailMapping": [
+          {
+            "ams": 3,
+            "filamentId": "GFG99",
+            "filamentType": "PETG",
+            "sourceColor": "FAFAFAFF",
+            "targetColor": "FAFAFAFF"
+          }
+        ],
+        "amsMapping": [
+          3
+        ],
+        "amsMapping2": [
+          {
+            "amsId": 0,
+            "slotId": 3
+          }
+        ],
+        "autoBedLeveling": 0,
+        "bedLeveling": false,
+        "bedType": "auto",
+        "cfg": "0",
+        "cover": "",
+        "deviceId": "fixture-a1",
+        "extrudeCaliFlag": 0,
+        "filamentSettingIds": [],
+        "flowCali": false,
+        "layerInspect": false,
+        "mode": "cloud_file",
+        "modelId": "1",
+        "nozzleInfos": [],
+        "nozzleOffsetCali": 0,
+        "oriModelId": "",
+        "oriProfileId": 0,
+        "plateIndex": 1,
+        "profileId": 1,
+        "sequence_id": "20001",
+        "timelapse": false,
+        "title": "fixture-task",
+        "useAms": true,
+        "vibrationCali": false
+      },
+      "mapping": [
+        3
+      ],
+      "mapping2": [
+        {
+          "ams_id": 0,
+          "slot_id": 3
+        }
+      ],
+      "mapping_info": [
+        {
+          "ams": 3,
+          "filamentId": "GFG99",
+          "filamentType": "PETG",
+          "sourceColor": "FAFAFAFF",
+          "targetColor": "FAFAFAFF"
+        }
+      ],
+      "use_ams": true
+    }
+  },
+  {
+    "case": "ams_two_materials",
+    "legacy": {
+      "cloud": {
+        "amsDetailMapping": [
+          {
+            "ams": 3,
+            "filamentId": "GFG99",
+            "filamentType": "PETG",
+            "sourceColor": "FAFAFAFF",
+            "targetColor": "FAFAFAFF"
+          },
+          {
+            "ams": 1,
+            "filamentId": "GFG99",
+            "filamentType": "PETG",
+            "sourceColor": "FAFAFAFF",
+            "targetColor": "FAFAFAFF"
+          }
+        ],
+        "amsMapping": [
+          3,
+          1
+        ],
+        "amsMapping2": [
+          {
+            "amsId": 0,
+            "slotId": 3
+          },
+          {
+            "amsId": 0,
+            "slotId": 1
+          }
+        ],
+        "autoBedLeveling": 0,
+        "bedLeveling": false,
+        "bedType": "auto",
+        "cfg": "0",
+        "cover": "",
+        "deviceId": "fixture-a1",
+        "extrudeCaliFlag": 0,
+        "filamentSettingIds": [],
+        "flowCali": false,
+        "layerInspect": false,
+        "mode": "cloud_file",
+        "modelId": "1",
+        "nozzleInfos": [],
+        "nozzleOffsetCali": 0,
+        "oriModelId": "",
+        "oriProfileId": 0,
+        "plateIndex": 1,
+        "profileId": 1,
+        "sequence_id": "20001",
+        "timelapse": false,
+        "title": "fixture-task",
+        "useAms": true,
+        "vibrationCali": false
+      },
+      "mapping": [
+        3,
+        1
+      ],
+      "mapping2": [
+        {
+          "ams_id": 0,
+          "slot_id": 3
+        },
+        {
+          "ams_id": 0,
+          "slot_id": 1
+        }
+      ],
+      "mapping_info": [
+        {
+          "ams": 3,
+          "filamentId": "GFG99",
+          "filamentType": "PETG",
+          "sourceColor": "FAFAFAFF",
+          "targetColor": "FAFAFAFF"
+        },
+        {
+          "ams": 1,
+          "filamentId": "GFG99",
+          "filamentType": "PETG",
+          "sourceColor": "FAFAFAFF",
+          "targetColor": "FAFAFAFF"
+        }
+      ],
+      "use_ams": true
+    },
+    "standard": {
+      "cloud": {
+        "amsDetailMapping": [
+          {
+            "ams": 3,
+            "filamentId": "GFG99",
+            "filamentType": "PETG",
+            "sourceColor": "FAFAFAFF",
+            "targetColor": "FAFAFAFF"
+          },
+          {
+            "ams": 1,
+            "filamentId": "GFG99",
+            "filamentType": "PETG",
+            "sourceColor": "FAFAFAFF",
+            "targetColor": "FAFAFAFF"
+          }
+        ],
+        "amsMapping": [
+          3,
+          1
+        ],
+        "amsMapping2": [
+          {
+            "amsId": 0,
+            "slotId": 3
+          },
+          {
+            "amsId": 0,
+            "slotId": 1
+          }
+        ],
+        "autoBedLeveling": 0,
+        "bedLeveling": false,
+        "bedType": "auto",
+        "cfg": "0",
+        "cover": "",
+        "deviceId": "fixture-a1",
+        "extrudeCaliFlag": 0,
+        "filamentSettingIds": [],
+        "flowCali": false,
+        "layerInspect": false,
+        "mode": "cloud_file",
+        "modelId": "1",
+        "nozzleInfos": [],
+        "nozzleOffsetCali": 0,
+        "oriModelId": "",
+        "oriProfileId": 0,
+        "plateIndex": 1,
+        "profileId": 1,
+        "sequence_id": "20001",
+        "timelapse": false,
+        "title": "fixture-task",
+        "useAms": true,
+        "vibrationCali": false
+      },
+      "mapping": [
+        3,
+        1
+      ],
+      "mapping2": [
+        {
+          "ams_id": 0,
+          "slot_id": 3
+        },
+        {
+          "ams_id": 0,
+          "slot_id": 1
+        }
+      ],
+      "mapping_info": [
+        {
+          "ams": 3,
+          "filamentId": "GFG99",
+          "filamentType": "PETG",
+          "sourceColor": "FAFAFAFF",
+          "targetColor": "FAFAFAFF"
+        },
+        {
+          "ams": 1,
+          "filamentId": "GFG99",
+          "filamentType": "PETG",
+          "sourceColor": "FAFAFAFF",
+          "targetColor": "FAFAFAFF"
+        }
+      ],
+      "use_ams": true
+    }
+  },
+  {
+    "case": "second_ams",
+    "legacy": {
+      "cloud": {
+        "amsDetailMapping": [
+          {
+            "ams": 6,
+            "filamentId": "GFG99",
+            "filamentType": "PETG",
+            "sourceColor": "FAFAFAFF",
+            "targetColor": "FAFAFAFF"
+          }
+        ],
+        "amsMapping": [
+          6
+        ],
+        "amsMapping2": [
+          {
+            "amsId": 1,
+            "slotId": 2
+          }
+        ],
+        "autoBedLeveling": 0,
+        "bedLeveling": false,
+        "bedType": "auto",
+        "cfg": "0",
+        "cover": "",
+        "deviceId": "fixture-a1",
+        "extrudeCaliFlag": 0,
+        "filamentSettingIds": [],
+        "flowCali": false,
+        "layerInspect": false,
+        "mode": "cloud_file",
+        "modelId": "1",
+        "nozzleInfos": [],
+        "nozzleOffsetCali": 0,
+        "oriModelId": "",
+        "oriProfileId": 0,
+        "plateIndex": 1,
+        "profileId": 1,
+        "sequence_id": "20001",
+        "timelapse": false,
+        "title": "fixture-task",
+        "useAms": true,
+        "vibrationCali": false
+      },
+      "mapping": [
+        6
+      ],
+      "mapping2": [
+        {
+          "ams_id": 1,
+          "slot_id": 2
+        }
+      ],
+      "mapping_info": [
+        {
+          "ams": 6,
+          "filamentId": "GFG99",
+          "filamentType": "PETG",
+          "sourceColor": "FAFAFAFF",
+          "targetColor": "FAFAFAFF"
+        }
+      ],
+      "use_ams": true
+    },
+    "standard": {
+      "cloud": {
+        "amsDetailMapping": [
+          {
+            "ams": 6,
+            "filamentId": "GFG99",
+            "filamentType": "PETG",
+            "sourceColor": "FAFAFAFF",
+            "targetColor": "FAFAFAFF"
+          }
+        ],
+        "amsMapping": [
+          6
+        ],
+        "amsMapping2": [
+          {
+            "amsId": 1,
+            "slotId": 2
+          }
+        ],
+        "autoBedLeveling": 0,
+        "bedLeveling": false,
+        "bedType": "auto",
+        "cfg": "0",
+        "cover": "",
+        "deviceId": "fixture-a1",
+        "extrudeCaliFlag": 0,
+        "filamentSettingIds": [],
+        "flowCali": false,
+        "layerInspect": false,
+        "mode": "cloud_file",
+        "modelId": "1",
+        "nozzleInfos": [],
+        "nozzleOffsetCali": 0,
+        "oriModelId": "",
+        "oriProfileId": 0,
+        "plateIndex": 1,
+        "profileId": 1,
+        "sequence_id": "20001",
+        "timelapse": false,
+        "title": "fixture-task",
+        "useAms": true,
+        "vibrationCali": false
+      },
+      "mapping": [
+        6
+      ],
+      "mapping2": [
+        {
+          "ams_id": 1,
+          "slot_id": 2
+        }
+      ],
+      "mapping_info": [
+        {
+          "ams": 6,
+          "filamentId": "GFG99",
+          "filamentType": "PETG",
+          "sourceColor": "FAFAFAFF",
+          "targetColor": "FAFAFAFF"
+        }
+      ],
+      "use_ams": true
+    }
+  },
+  {
+    "case": "external",
+    "legacy": {
+      "cloud": {
+        "amsDetailMapping": [
+          {
+            "ams": -1,
+            "filamentId": "GFG99",
+            "filamentType": "PETG",
+            "sourceColor": "FAFAFAFF",
+            "targetColor": "FAFAFAFF"
+          }
+        ],
+        "amsMapping": [
+          -1
+        ],
+        "amsMapping2": [
+          {
+            "amsId": 255,
+            "slotId": 0
+          }
+        ],
+        "autoBedLeveling": 0,
+        "bedLeveling": false,
+        "bedType": "auto",
+        "cfg": "0",
+        "cover": "",
+        "deviceId": "fixture-a1",
+        "extrudeCaliFlag": 0,
+        "filamentSettingIds": [],
+        "flowCali": false,
+        "layerInspect": false,
+        "mode": "cloud_file",
+        "modelId": "1",
+        "nozzleInfos": [],
+        "nozzleOffsetCali": 0,
+        "oriModelId": "",
+        "oriProfileId": 0,
+        "plateIndex": 1,
+        "profileId": 1,
+        "sequence_id": "20001",
+        "timelapse": false,
+        "title": "fixture-task",
+        "useAms": false,
+        "vibrationCali": false
+      },
+      "mapping": [
+        -1
+      ],
+      "mapping2": [
+        {
+          "ams_id": 255,
+          "slot_id": 0
+        }
+      ],
+      "mapping_info": [
+        {
+          "ams": -1,
+          "filamentId": "GFG99",
+          "filamentType": "PETG",
+          "sourceColor": "FAFAFAFF",
+          "targetColor": "FAFAFAFF"
+        }
+      ],
+      "use_ams": false
+    },
+    "standard": {
+      "cloud": {
+        "amsDetailMapping": [
+          {
+            "ams": -1,
+            "filamentId": "GFG99",
+            "filamentType": "PETG",
+            "sourceColor": "FAFAFAFF",
+            "targetColor": "FAFAFAFF"
+          }
+        ],
+        "amsMapping": [
+          -1
+        ],
+        "amsMapping2": [
+          {
+            "amsId": 255,
+            "slotId": 0
+          }
+        ],
+        "autoBedLeveling": 0,
+        "bedLeveling": false,
+        "bedType": "auto",
+        "cfg": "0",
+        "cover": "",
+        "deviceId": "fixture-a1",
+        "extrudeCaliFlag": 0,
+        "filamentSettingIds": [],
+        "flowCali": false,
+        "layerInspect": false,
+        "mode": "cloud_file",
+        "modelId": "1",
+        "nozzleInfos": [],
+        "nozzleOffsetCali": 0,
+        "oriModelId": "",
+        "oriProfileId": 0,
+        "plateIndex": 1,
+        "profileId": 1,
+        "sequence_id": "20001",
+        "timelapse": false,
+        "title": "fixture-task",
+        "useAms": false,
+        "vibrationCali": false
+      },
+      "mapping": [
+        -1
+      ],
+      "mapping2": [
+        {
+          "ams_id": 255,
+          "slot_id": 0
+        }
+      ],
+      "mapping_info": [
+        {
+          "ams": -1,
+          "filamentId": "GFG99",
+          "filamentType": "PETG",
+          "sourceColor": "FAFAFAFF",
+          "targetColor": "FAFAFAFF"
+        }
+      ],
+      "use_ams": false
+    }
+  },
+  {
+    "case": "sparse_source_9",
+    "legacy": {
+      "cloud": {
+        "amsDetailMapping": [
+          {
+            "ams": -1,
+            "filamentId": "",
+            "filamentType": "",
+            "targetColor": ""
+          },
+          {
+            "ams": -1,
+            "filamentId": "",
+            "filamentType": "",
+            "targetColor": ""
+          },
+          {
+            "ams": -1,
+            "filamentId": "",
+            "filamentType": "",
+            "targetColor": ""
+          },
+          {
+            "ams": -1,
+            "filamentId": "",
+            "filamentType": "",
+            "targetColor": ""
+          },
+          {
+            "ams": -1,
+            "filamentId": "",
+            "filamentType": "",
+            "targetColor": ""
+          },
+          {
+            "ams": -1,
+            "filamentId": "",
+            "filamentType": "",
+            "targetColor": ""
+          },
+          {
+            "ams": -1,
+            "filamentId": "",
+            "filamentType": "",
+            "targetColor": ""
+          },
+          {
+            "ams": -1,
+            "filamentId": "",
+            "filamentType": "",
+            "targetColor": ""
+          },
+          {
+            "ams": 3,
+            "filamentId": "GFG99",
+            "filamentType": "PETG",
+            "sourceColor": "FAFAFAFF",
+            "targetColor": "FAFAFAFF"
+          }
+        ],
+        "amsMapping": [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          3
+        ],
+        "amsMapping2": [
+          {
+            "amsId": 255,
+            "slotId": 255
+          },
+          {
+            "amsId": 255,
+            "slotId": 255
+          },
+          {
+            "amsId": 255,
+            "slotId": 255
+          },
+          {
+            "amsId": 255,
+            "slotId": 255
+          },
+          {
+            "amsId": 255,
+            "slotId": 255
+          },
+          {
+            "amsId": 255,
+            "slotId": 255
+          },
+          {
+            "amsId": 255,
+            "slotId": 255
+          },
+          {
+            "amsId": 255,
+            "slotId": 255
+          },
+          {
+            "amsId": 0,
+            "slotId": 3
+          }
+        ],
+        "autoBedLeveling": 0,
+        "bedLeveling": false,
+        "bedType": "auto",
+        "cfg": "0",
+        "cover": "",
+        "deviceId": "fixture-a1",
+        "extrudeCaliFlag": 0,
+        "filamentSettingIds": [],
+        "flowCali": false,
+        "layerInspect": false,
+        "mode": "cloud_file",
+        "modelId": "1",
+        "nozzleInfos": [],
+        "nozzleOffsetCali": 0,
+        "oriModelId": "",
+        "oriProfileId": 0,
+        "plateIndex": 1,
+        "profileId": 1,
+        "sequence_id": "20001",
+        "timelapse": false,
+        "title": "fixture-task",
+        "useAms": true,
+        "vibrationCali": false
+      },
+      "mapping": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        3
+      ],
+      "mapping2": [
+        {
+          "ams_id": 255,
+          "slot_id": 255
+        },
+        {
+          "ams_id": 255,
+          "slot_id": 255
+        },
+        {
+          "ams_id": 255,
+          "slot_id": 255
+        },
+        {
+          "ams_id": 255,
+          "slot_id": 255
+        },
+        {
+          "ams_id": 255,
+          "slot_id": 255
+        },
+        {
+          "ams_id": 255,
+          "slot_id": 255
+        },
+        {
+          "ams_id": 255,
+          "slot_id": 255
+        },
+        {
+          "ams_id": 255,
+          "slot_id": 255
+        },
+        {
+          "ams_id": 0,
+          "slot_id": 3
+        }
+      ],
+      "mapping_info": [
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": 3,
+          "filamentId": "GFG99",
+          "filamentType": "PETG",
+          "sourceColor": "FAFAFAFF",
+          "targetColor": "FAFAFAFF"
+        }
+      ],
+      "use_ams": true
+    },
+    "standard": {
+      "cloud": {
+        "amsDetailMapping": [
+          {
+            "ams": -1,
+            "filamentId": "",
+            "filamentType": "",
+            "targetColor": ""
+          },
+          {
+            "ams": -1,
+            "filamentId": "",
+            "filamentType": "",
+            "targetColor": ""
+          },
+          {
+            "ams": -1,
+            "filamentId": "",
+            "filamentType": "",
+            "targetColor": ""
+          },
+          {
+            "ams": -1,
+            "filamentId": "",
+            "filamentType": "",
+            "targetColor": ""
+          },
+          {
+            "ams": -1,
+            "filamentId": "",
+            "filamentType": "",
+            "targetColor": ""
+          },
+          {
+            "ams": -1,
+            "filamentId": "",
+            "filamentType": "",
+            "targetColor": ""
+          },
+          {
+            "ams": -1,
+            "filamentId": "",
+            "filamentType": "",
+            "targetColor": ""
+          },
+          {
+            "ams": -1,
+            "filamentId": "",
+            "filamentType": "",
+            "targetColor": ""
+          },
+          {
+            "ams": 3,
+            "filamentId": "GFG99",
+            "filamentType": "PETG",
+            "sourceColor": "FAFAFAFF",
+            "targetColor": "FAFAFAFF"
+          }
+        ],
+        "amsMapping": [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          3
+        ],
+        "amsMapping2": [
+          {
+            "amsId": 255,
+            "slotId": 255
+          },
+          {
+            "amsId": 255,
+            "slotId": 255
+          },
+          {
+            "amsId": 255,
+            "slotId": 255
+          },
+          {
+            "amsId": 255,
+            "slotId": 255
+          },
+          {
+            "amsId": 255,
+            "slotId": 255
+          },
+          {
+            "amsId": 255,
+            "slotId": 255
+          },
+          {
+            "amsId": 255,
+            "slotId": 255
+          },
+          {
+            "amsId": 255,
+            "slotId": 255
+          },
+          {
+            "amsId": 0,
+            "slotId": 3
+          }
+        ],
+        "autoBedLeveling": 0,
+        "bedLeveling": false,
+        "bedType": "auto",
+        "cfg": "0",
+        "cover": "",
+        "deviceId": "fixture-a1",
+        "extrudeCaliFlag": 0,
+        "filamentSettingIds": [],
+        "flowCali": false,
+        "layerInspect": false,
+        "mode": "cloud_file",
+        "modelId": "1",
+        "nozzleInfos": [],
+        "nozzleOffsetCali": 0,
+        "oriModelId": "",
+        "oriProfileId": 0,
+        "plateIndex": 1,
+        "profileId": 1,
+        "sequence_id": "20001",
+        "timelapse": false,
+        "title": "fixture-task",
+        "useAms": true,
+        "vibrationCali": false
+      },
+      "mapping": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        3
+      ],
+      "mapping2": [
+        {
+          "ams_id": 255,
+          "slot_id": 255
+        },
+        {
+          "ams_id": 255,
+          "slot_id": 255
+        },
+        {
+          "ams_id": 255,
+          "slot_id": 255
+        },
+        {
+          "ams_id": 255,
+          "slot_id": 255
+        },
+        {
+          "ams_id": 255,
+          "slot_id": 255
+        },
+        {
+          "ams_id": 255,
+          "slot_id": 255
+        },
+        {
+          "ams_id": 255,
+          "slot_id": 255
+        },
+        {
+          "ams_id": 255,
+          "slot_id": 255
+        },
+        {
+          "ams_id": 0,
+          "slot_id": 3
+        }
+      ],
+      "mapping_info": [
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": 3,
+          "filamentId": "GFG99",
+          "filamentType": "PETG",
+          "sourceColor": "FAFAFAFF",
+          "targetColor": "FAFAFAFF"
+        }
+      ],
+      "use_ams": true
+    }
+  },
+  {
+    "case": "sparse_with_trailing_unused",
+    "legacy": {
+      "cloud": {
+        "amsDetailMapping": [
+          {
+            "ams": -1,
+            "filamentId": "",
+            "filamentType": "",
+            "targetColor": ""
+          },
+          {
+            "ams": -1,
+            "filamentId": "",
+            "filamentType": "",
+            "targetColor": ""
+          },
+          {
+            "ams": -1,
+            "filamentId": "",
+            "filamentType": "",
+            "targetColor": ""
+          },
+          {
+            "ams": -1,
+            "filamentId": "",
+            "filamentType": "",
+            "targetColor": ""
+          },
+          {
+            "ams": -1,
+            "filamentId": "",
+            "filamentType": "",
+            "targetColor": ""
+          },
+          {
+            "ams": -1,
+            "filamentId": "",
+            "filamentType": "",
+            "targetColor": ""
+          },
+          {
+            "ams": -1,
+            "filamentId": "",
+            "filamentType": "",
+            "targetColor": ""
+          },
+          {
+            "ams": -1,
+            "filamentId": "",
+            "filamentType": "",
+            "targetColor": ""
+          },
+          {
+            "ams": 3,
+            "filamentId": "GFG99",
+            "filamentType": "PETG",
+            "sourceColor": "FAFAFAFF",
+            "targetColor": "FAFAFAFF"
+          },
+          {
+            "ams": -1,
+            "filamentId": "",
+            "filamentType": "",
+            "targetColor": ""
+          }
+        ],
+        "amsMapping": [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          3,
+          -1
+        ],
+        "amsMapping2": [
+          {
+            "amsId": 255,
+            "slotId": 255
+          },
+          {
+            "amsId": 255,
+            "slotId": 255
+          },
+          {
+            "amsId": 255,
+            "slotId": 255
+          },
+          {
+            "amsId": 255,
+            "slotId": 255
+          },
+          {
+            "amsId": 255,
+            "slotId": 255
+          },
+          {
+            "amsId": 255,
+            "slotId": 255
+          },
+          {
+            "amsId": 255,
+            "slotId": 255
+          },
+          {
+            "amsId": 255,
+            "slotId": 255
+          },
+          {
+            "amsId": 0,
+            "slotId": 3
+          },
+          {
+            "amsId": 255,
+            "slotId": 255
+          }
+        ],
+        "autoBedLeveling": 0,
+        "bedLeveling": false,
+        "bedType": "auto",
+        "cfg": "0",
+        "cover": "",
+        "deviceId": "fixture-a1",
+        "extrudeCaliFlag": 0,
+        "filamentSettingIds": [],
+        "flowCali": false,
+        "layerInspect": false,
+        "mode": "cloud_file",
+        "modelId": "1",
+        "nozzleInfos": [],
+        "nozzleOffsetCali": 0,
+        "oriModelId": "",
+        "oriProfileId": 0,
+        "plateIndex": 1,
+        "profileId": 1,
+        "sequence_id": "20001",
+        "timelapse": false,
+        "title": "fixture-task",
+        "useAms": true,
+        "vibrationCali": false
+      },
+      "mapping": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        3,
+        -1
+      ],
+      "mapping2": [
+        {
+          "ams_id": 255,
+          "slot_id": 255
+        },
+        {
+          "ams_id": 255,
+          "slot_id": 255
+        },
+        {
+          "ams_id": 255,
+          "slot_id": 255
+        },
+        {
+          "ams_id": 255,
+          "slot_id": 255
+        },
+        {
+          "ams_id": 255,
+          "slot_id": 255
+        },
+        {
+          "ams_id": 255,
+          "slot_id": 255
+        },
+        {
+          "ams_id": 255,
+          "slot_id": 255
+        },
+        {
+          "ams_id": 255,
+          "slot_id": 255
+        },
+        {
+          "ams_id": 0,
+          "slot_id": 3
+        },
+        {
+          "ams_id": 255,
+          "slot_id": 255
+        }
+      ],
+      "mapping_info": [
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": 3,
+          "filamentId": "GFG99",
+          "filamentType": "PETG",
+          "sourceColor": "FAFAFAFF",
+          "targetColor": "FAFAFAFF"
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        }
+      ],
+      "use_ams": true
+    },
+    "standard": {
+      "cloud": {
+        "amsDetailMapping": [
+          {
+            "ams": -1,
+            "filamentId": "",
+            "filamentType": "",
+            "targetColor": ""
+          },
+          {
+            "ams": -1,
+            "filamentId": "",
+            "filamentType": "",
+            "targetColor": ""
+          },
+          {
+            "ams": -1,
+            "filamentId": "",
+            "filamentType": "",
+            "targetColor": ""
+          },
+          {
+            "ams": -1,
+            "filamentId": "",
+            "filamentType": "",
+            "targetColor": ""
+          },
+          {
+            "ams": -1,
+            "filamentId": "",
+            "filamentType": "",
+            "targetColor": ""
+          },
+          {
+            "ams": -1,
+            "filamentId": "",
+            "filamentType": "",
+            "targetColor": ""
+          },
+          {
+            "ams": -1,
+            "filamentId": "",
+            "filamentType": "",
+            "targetColor": ""
+          },
+          {
+            "ams": -1,
+            "filamentId": "",
+            "filamentType": "",
+            "targetColor": ""
+          },
+          {
+            "ams": 3,
+            "filamentId": "GFG99",
+            "filamentType": "PETG",
+            "sourceColor": "FAFAFAFF",
+            "targetColor": "FAFAFAFF"
+          }
+        ],
+        "amsMapping": [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          3
+        ],
+        "amsMapping2": [
+          {
+            "amsId": 255,
+            "slotId": 255
+          },
+          {
+            "amsId": 255,
+            "slotId": 255
+          },
+          {
+            "amsId": 255,
+            "slotId": 255
+          },
+          {
+            "amsId": 255,
+            "slotId": 255
+          },
+          {
+            "amsId": 255,
+            "slotId": 255
+          },
+          {
+            "amsId": 255,
+            "slotId": 255
+          },
+          {
+            "amsId": 255,
+            "slotId": 255
+          },
+          {
+            "amsId": 255,
+            "slotId": 255
+          },
+          {
+            "amsId": 0,
+            "slotId": 3
+          }
+        ],
+        "autoBedLeveling": 0,
+        "bedLeveling": false,
+        "bedType": "auto",
+        "cfg": "0",
+        "cover": "",
+        "deviceId": "fixture-a1",
+        "extrudeCaliFlag": 0,
+        "filamentSettingIds": [],
+        "flowCali": false,
+        "layerInspect": false,
+        "mode": "cloud_file",
+        "modelId": "1",
+        "nozzleInfos": [],
+        "nozzleOffsetCali": 0,
+        "oriModelId": "",
+        "oriProfileId": 0,
+        "plateIndex": 1,
+        "profileId": 1,
+        "sequence_id": "20001",
+        "timelapse": false,
+        "title": "fixture-task",
+        "useAms": true,
+        "vibrationCali": false
+      },
+      "mapping": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        3
+      ],
+      "mapping2": [
+        {
+          "ams_id": 255,
+          "slot_id": 255
+        },
+        {
+          "ams_id": 255,
+          "slot_id": 255
+        },
+        {
+          "ams_id": 255,
+          "slot_id": 255
+        },
+        {
+          "ams_id": 255,
+          "slot_id": 255
+        },
+        {
+          "ams_id": 255,
+          "slot_id": 255
+        },
+        {
+          "ams_id": 255,
+          "slot_id": 255
+        },
+        {
+          "ams_id": 255,
+          "slot_id": 255
+        },
+        {
+          "ams_id": 255,
+          "slot_id": 255
+        },
+        {
+          "ams_id": 0,
+          "slot_id": 3
+        }
+      ],
+      "mapping_info": [
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": -1,
+          "filamentId": "",
+          "filamentType": "",
+          "targetColor": ""
+        },
+        {
+          "ams": 3,
+          "filamentId": "GFG99",
+          "filamentType": "PETG",
+          "sourceColor": "FAFAFAFF",
+          "targetColor": "FAFAFAFF"
+        }
+      ],
+      "use_ams": true
+    }
+  }
+]

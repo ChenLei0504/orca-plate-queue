@@ -1,37 +1,34 @@
-0.7.8 界面修复：弹窗内产生的提示直接显示在当前弹窗内；移除重复的“检查已保存的文件”按钮，保留保存和发送前的自动校验；修改换盘设置后明确提示尚未保存。
+# Orca Plate Queue v0.7.18
 
-0.7.8 权限恢复修复：常规长度路径保留普通写法；初始化被 Orca 权限检查中断后，可在允许权限后点击“重新初始化”。失败时释放执行锁，普通刷新不重复触发初始化或权限弹窗，已运行的队列不会因重试按钮重新启动。
+正式版 · 构建 20261201.3 / Stable release · build 20261201.3
 
-0.7.8 长路径修复：统一处理 Windows 文件读写边界，覆盖长缓存路径、换盘文件、拖入暂存、SQLite、索引与偏好；已有队列目录与文件身份不变。已在未启用 longPathAware 的嵌入式 Python 宿主中复现旧版 FileNotFoundError，并验证修复后的流程。构建 20261102.5，连接组件仍为 0.7.3。
+## 中文
 
-0.7.8 中英双语：默认简体中文，右上角可切换 English。语言偏好独立保存在插件私有目录，对所有本机队列生效；重开后保留。切换保留份数、耗材和零件选择，不改变打印指令。后台常见连接、校验和恢复提示同步提供英文。保留 0.7.5 的 Windows ctypes 修复；连接组件继续使用 0.7.3。
+基于 0.7.18a12 整理。用户已实机确认 A1 可以完成“打印 → 自动换盘 → 下一盘打印”。保留该版本的任务判断与编排逻辑。
 
-名称：Orca Plate Queue — A1 / P1S 打印队列
-版本：0.7.8
-类型：当前市场没有 Pages 时留空（可选）；内部能力为 Pages
-平台：Windows x64
-兼容：已验证的 OrcaSlicer 2.5.0 beta
-标签：queue, bambu, A1, P1S, AMS, plate-swap
-上传文件：Orca_Plate_Queue_win_x86_64.whl
+- 通过 Open Bamboo 标准接口发送任务，复用 Orca 已加载的联网库和 Bambu Cloud 会话，无需额外队列连接适配器，保留 Handy 使用方式。
+- 修复打印完成后卡在“等待结束确认”、没有换盘的问题；协调原生完成回报与插件自己的本盘运行记录，阻止上一盘的完成回报提前结束新任务。
+- 修复连接编号格式不一致、短换盘任务在两次轮询之间启动并结束的识别问题。
+- 保留原切片耗材编号，支持稀疏编号映射至 AMS / AMS Lite；未使用的尾项由原生接口省略。
+- 支持本盘或指定盘完成后暂停；多台打印机各自排队，P1S 仍需手动换板确认。
+- 安装包不包含联网 DLL、安装器、账号、队列数据或换盘 3MF。
 
-简介
-为 A1 和 P1S 分别管理打印队列。支持拖入单盘 3MF、配置耗材及份数、缩略图、排序、复制删除、AMS / AMS Lite / 外挂映射、备用槽位和原生零件跳过。A1 可指定套件换盘文件，P1S 手动换板；保留 Bambu Handy。
+安装：Windows x64；先安装并启用 Open Bamboo 0.2.66 或更新版，完成其联网库更新。待当前队列结束后安装本次 WHL，完整重启 Orca，确认页面显示 0.7.18 / 20261201.3。实际功能按已加载库的能力开放，旧只读接口不会执行打印。
 
-0.7.8 更新
-增加直接下载连接组件的入口及 SHA256 校验值。连接组件沿用公开的 0.7.3。继续保持精简队列包与独立连接安装器分离。队列包不再替换 Orca 联网文件，不带 DLL、安装恢复代码或构建测试脚本。联网组件只需首次安装或更新时单独操作，安装器提供校验、备份与恢复。
-队列仍会调用 Orca 已加载的原生桥接，因此会保留原生代码调用相关审查提示；不宣称全部风险项已消除。
+旧桥接仍可兼容；已有任务和配置保持原存储格式。重启后如有未核对任务，请核对后恢复，勿重复加入已发送任务。电脑和 Orca 必须持续运行。换盘 3MF 由用户提供并确认适合自己的机器与机构。
 
-安装
-先订阅并激活队列插件；首次使用再从本发布页的连接组件下载地址获取独立 ZIP，保存工程、退出 Orca后打开独立安装器并点击“安装 / 更新”。重新打开 Orca，在首页登录 Bambu Cloud。
-已有匹配队列桥接的用户无需再次安装。普通 Open Bamboo 不含队列桥接，需要独立安装器。
+验证范围：A1 打印、自动换盘和后续打印由用户确认；这不代表全部机型、固件、换盘机构或长时间无人值守运行均已验证。macOS/Linux 尚未支持。零件跳过与控制按钮仍取决于联网库实际能力。
 
-权限与源码
-用户选中的 3MF 只读；队列缓存、记录和报告在插件私有存储目录。队列包不运行其他程序、不下载代码、不访问账号文件、不修改其他插件文件。可阅读的模块化运行源码直接随包提供。
-连接组件（Windows x64，0.7.3）：https://github.com/ChenLei0504/orca-plate-queue/releases/download/v0.7.3/Orca-Queue-Connection-0.7.3-Windows-x64.zip
-连接组件发布页及其对应源码：https://github.com/ChenLei0504/orca-plate-queue/releases/tag/v0.7.3
-工程仓库：https://github.com/ChenLei0504/orca-plate-queue
-本版队列完整源码：请同时发布 source-0.7.8.zip；模块化运行源码已包含在队列包中。
-独立安装器的对应源码和原始许可证已内置；请保留下载包中的 LICENSE 和 NOTICE。
+## English
 
-公开测试范围
-需要电脑和 Orca 持续运行。实机连续打印、机械换盘、跳过和续料仍需看守验收。0.7.2 的 AMS 进料标记修复尚未获得实机成功确认。本包不含换盘套件文件。
+Promotes the user-tested 0.7.18a12 behavior to a stable release. The user confirmed the A1 print → plate change → next print sequence.
+
+- Submit through the Open Bamboo standard API using Orca's loaded library and Bambu Cloud session; no extra queue adapter is needed for this path. Handy remains usable.
+- Fix completed prints stuck waiting for confirmation. Coordinate native receipts with the queue's own job history, preventing a previous plate's completion from finishing a new job.
+- Normalize connection-generation identifiers and handle short plate-change jobs that start and finish between polls.
+- Preserve original filament IDs for sparse AMS / AMS Lite mappings. The native API omits trailing unused entries.
+- Retain independent printer queues and pause-after-plate controls. P1S requires a manual plate change and confirmation.
+
+Windows x64 only. Enable Open Bamboo 0.2.66 or later and finish its library update. After running queues finish, install the attached WHL, restart Orca and verify 0.7.18 / 20261201.3. Features are gated by the loaded library's capabilities. Existing legacy bridges remain supported; queue storage is unchanged. Reconcile unfinished tasks after restart without resending them.
+
+No networking binaries, installer, credentials, queue data or plate-change 3MF are bundled. Keep the computer and Orca running. Users supply a 3MF suitable for their printer and mechanism. The reported A1 test does not establish compatibility with every printer, firmware or mechanism, or unattended endurance. macOS/Linux are not supported; object skipping and controls depend on library capabilities.

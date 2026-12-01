@@ -1,0 +1,121 @@
+{
+  "revision": "ddc99094c4e9d90fe33c0d80942fabe35e487d3d",
+  "mapping_cases": 6,
+  "path_cases": 8,
+  "parameter_differences": [
+    {
+      "case": "ams_4",
+      "fields": [
+        "mapping_info"
+      ]
+    },
+    {
+      "case": "ams_two_materials",
+      "fields": [
+        "mapping_info"
+      ]
+    },
+    {
+      "case": "second_ams",
+      "fields": [
+        "mapping_info"
+      ]
+    },
+    {
+      "case": "external",
+      "fields": [
+        "mapping_info"
+      ]
+    },
+    {
+      "case": "sparse_source_9",
+      "fields": [
+        "mapping2",
+        "mapping_info"
+      ]
+    },
+    {
+      "case": "sparse_with_trailing_unused",
+      "fields": [
+        "mapping",
+        "mapping2",
+        "mapping_info"
+      ]
+    }
+  ],
+  "path_results": [
+    {
+      "acp": 936,
+      "case": "ascii",
+      "native_narrow_control": true,
+      "utf8_bytes": 57,
+      "utf8_narrow": true,
+      "utf8_wide": true,
+      "utf8_wide_extended_control": true
+    },
+    {
+      "acp": 936,
+      "case": "chinese",
+      "native_narrow_control": true,
+      "utf8_bytes": 71,
+      "utf8_narrow": false,
+      "utf8_wide": true,
+      "utf8_wide_extended_control": true
+    },
+    {
+      "acp": 936,
+      "case": "chinese_extended",
+      "native_narrow_control": true,
+      "utf8_bytes": 75,
+      "utf8_narrow": false,
+      "utf8_wide": true,
+      "utf8_wide_extended_control": true
+    },
+    {
+      "acp": 936,
+      "case": "latin",
+      "native_narrow_control": false,
+      "utf8_bytes": 58,
+      "utf8_narrow": false,
+      "utf8_wide": true,
+      "utf8_wide_extended_control": true
+    },
+    {
+      "acp": 936,
+      "case": "emoji",
+      "native_narrow_control": false,
+      "utf8_bytes": 60,
+      "utf8_narrow": false,
+      "utf8_wide": true,
+      "utf8_wide_extended_control": true
+    },
+    {
+      "acp": 936,
+      "case": "emoji_extended",
+      "native_narrow_control": false,
+      "utf8_bytes": 64,
+      "utf8_narrow": false,
+      "utf8_wide": true,
+      "utf8_wide_extended_control": true
+    },
+    {
+      "acp": 936,
+      "case": "long_ascii",
+      "native_narrow_control": false,
+      "utf8_bytes": 357,
+      "utf8_narrow": false,
+      "utf8_wide": false,
+      "utf8_wide_extended_control": true
+    },
+    {
+      "acp": 936,
+      "case": "long_ascii_extended",
+      "native_narrow_control": true,
+      "utf8_bytes": 361,
+      "utf8_narrow": true,
+      "utf8_wide": true,
+      "utf8_wide_extended_control": true
+    }
+  ],
+  "scope": "Extracted actual parameter builders and isolated file-open expressions; not an installed-library or printer test."
+}

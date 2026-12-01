@@ -18,7 +18,7 @@ READ_ONLY_NOTE = 'Open Bamboo 新接口已连接（只读）：可查看设备�
 class QueueApiError(RuntimeError):
     def __init__(self, code, retryable=False):
         self.code, self.retryable = code, retryable
-        super().__init__('Open Bamboo 只读接口暂不可用（' + code + '）。')
+        super().__init__('Open Bamboo 接口暂不可用（' + code + '）。')
 
 
 def _string(value, maximum=256, empty=False):
@@ -57,10 +57,14 @@ class OpenBambooReadOnly:
         self.lock = threading.RLock()
         self.instance = self.epoch = self.revision = self.client = ''
         self.caps = {}
+        self.cap_payload = {}
         self.watched = None
         self.cursor = None
         self.rows = {}
         self.events = []
+        self.observation_epoch = uuid.uuid4().hex
+        self.event_sequence = 0
+        self.event_backlog = False
         self.gaps = 0
         self.next_poll = self.next_read = 0
         self.poll_interval = .5
@@ -68,6 +72,7 @@ class OpenBambooReadOnly:
         self.closed = False
 
     def _invalidate(self):
+        self.observation_epoch = uuid.uuid4().hex
         self.watched = None
         self.cursor = None
         self.rows = {}
@@ -128,7 +133,7 @@ class OpenBambooReadOnly:
     def capabilities(self):
         result = self._request('capabilities')
         operations = result.get('operations')
-        if not isinstance(operations, list) or not all(isinstance(x, str) for x in operations) or not self.OPS.issubset(set(operations)) or 1 not in result.get('api_versions', []):
+        if not isinstance(operations, list) or not all(isinstance(x, str) for x in operations) or not OpenBambooReadOnly.OPS.issubset(set(operations)) or 1 not in result.get('api_versions', []):
             raise QueueApiError('not_supported')
         if result.get('session_state') not in ('ready', 'signed_out', 'connecting', 'unavailable'):
             raise ValueError('Open Bamboo 会话状态无效。')
@@ -139,6 +144,7 @@ class OpenBambooReadOnly:
         if type(max_devices) not in (int,float) or not 1 <= max_devices <= 1024 or int(max_devices) != max_devices:
             raise ValueError('Open Bamboo 设备容量无效。')
         self.poll_interval = max(.5, _number(limits.get('poll_min_interval_ms'), 60000)/1000)
+        self.cap_payload = copy.deepcopy(result)
         self.caps = dict(session_state=result['session_state'], max_devices=min(int(max_devices),32))
         return copy.deepcopy(self.caps)
 
@@ -215,6 +221,16 @@ class OpenBambooReadOnly:
                     age_ms=age,state_age_ms=age,nozzle=None,slots=normalized,supported_options=[],telemetry=telemetry,
                     connection_generation=generation)
 
+    @staticmethod
+    def _observed_job(job):
+        if job is None:return None
+        if not isinstance(job,dict):raise ValueError('Open Bamboo 任务状态无效。')
+        out={}
+        for key,limit in (('job_key',128),('task_tag',256),('state',128)):
+            value=job.get(key)
+            out[key]=None if value is None else _string(value,limit,True)
+        return out
+
     def _poll(self):
         if self.clock() < self.next_poll:
             return
@@ -242,9 +258,17 @@ class OpenBambooReadOnly:
                 job = data.get('job')
                 if not isinstance(job,dict):raise ValueError('Open Bamboo 任务事件无效。')
                 record.update(state=_string(job.get('state'),128),evidence=_string(data.get('evidence'),128))
+            if kind in ('job.state','printer.status'):
+                record['generation'] = _string(data.get('connection_generation',''),128,True)
+                record['job'] = self._observed_job(data.get('job'))
+                record['source'] = data.get('evidence') if kind=='job.state' else 'printer_report'
+            self.event_sequence += 1
+            record['sequence'] = self.event_sequence
             accepted.append(record)
+        self.event_backlog = result['has_more']
         self.cursor = next_cursor
-        self.events = (self.events+accepted)[-64:]
+        history=self.events+accepted
+        self.events = history[-256:]
         # Obtain current cached status independently. Do not replace the poll
         # cursor with a newer snapshot cursor: events arriving between calls
         # must still be drained, even when has_more is false.
@@ -271,6 +295,7 @@ class OpenBambooReadOnly:
                 ids=sorted(identities)
                 if len(ids)>self.caps['max_devices']:raise QueueApiError('capacity_exceeded')
                 if ids != self.watched:
+                    if self.watched is not None:self.observation_epoch = uuid.uuid4().hex
                     result=self._request('watch.set',dict(device_ids=ids))
                     if result.get('device_ids') != ids:raise ValueError('Open Bamboo 监控列表不匹配。')
                     self.cursor=self._printers(result,ids)

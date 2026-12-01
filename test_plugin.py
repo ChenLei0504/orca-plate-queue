@@ -83,6 +83,21 @@ class PluginTests(unittest.TestCase):
         self.module.QueueService.instances.clear()
         self.folder_context.__exit__(None,None,None)
 
+    def test_single_swap_action_routes_confirmation_and_file_binding(self):
+        from unittest.mock import patch
+        with patch.object(self.page._service,'run_swap_test') as run:
+            self.page.on_message(dict(action='run_swap_test',device_id='a1',sha256='a'*64,confirmed=True,test_id='single_test_12345678'))
+            self.assertTrue(self.page.reply['success'])
+            self.assertEqual(run.call_args.args[1:],('a1','a'*64,True,'single_test_12345678'))
+
+    def test_single_swap_preflight_does_not_run_or_validate_model_queue(self):
+        from unittest.mock import patch
+        with patch.object(self.page._service,'check_swap_test') as check, patch.object(self.page._service,'run_swap_test') as run, patch.object(self.page._service,'preflight') as queue:
+            self.page.on_message(dict(action='preflight',swap_test=True,device_id='a1',sha256='a'*64))
+            self.assertTrue(self.page.reply['success'])
+            self.assertEqual(check.call_args.args[1:],('a1','a'*64))
+            run.assert_not_called();queue.assert_not_called()
+
     def test_registered_top_tab(self):
         self.module.PrintQueuePlugin().register_capabilities()
         self.assertIn(self.module.PrintQueuePage, self.registrations)
@@ -212,6 +227,43 @@ class PluginTests(unittest.TestCase):
         self.page.on_message(dict(action='refresh'))
         self.assertEqual(self.page.reply['swap_settings']['path'], self.module.DEFAULT_SWAP_FILE)
         self.assertFalse(self.page.reply['swap_settings']['validated'])
+
+    def none_swap_setup(self):
+        from test_engine import Transport
+        from test_none_swap import archive
+        transport=Transport();transport.value.update(standard_api=True,submission_scope='scope1')
+        transport.device.update(command_kinds=['print'],supply_modes=['ams','external','none'])
+        self.page._connection.snapshot=transport.snapshot
+        self.page.on_message(dict(action='select_queue',device_id='fixture-a1'))
+        self.assertTrue(self.page.reply['success'],self.page.reply)
+        path=archive(Path(self.folder)/'user-supplied.3mf')
+        request=dict(action='save_swap',path=str(path),nozzle=.4,no_auto_feed=True,file_suitability_confirmed=True)
+        return transport,path,request
+
+    def test_none_swap_confirmation_saved_with_exact_file(self):
+        transport,path,request=self.none_swap_setup();self.page.on_message(request)
+        self.assertTrue(self.page.reply['success'],self.page.reply)
+        saved=self.page.reply['swap_settings']
+        self.assertEqual(saved['sha256'],saved['no_auto_feed_confirmed_sha256'])
+        self.assertEqual(saved['settings']['source'],'none');self.assertEqual(saved['settings']['mapping'],{})
+        self.assertFalse(saved['motion_only']);self.assertEqual(Path(saved['path']).read_bytes(),path.read_bytes())
+        self.assertTrue(self.page.reply['swap_setup']['ready']);self.assertFalse(transport.requests)
+
+    def test_none_swap_missing_confirmation_cannot_overwrite_saved_file(self):
+        transport,path,request=self.none_swap_setup();self.page.on_message(request)
+        saved=self.page._swap_settings().copy()
+        from test_none_swap import archive
+        archive(path,b'NEW CONTENT')
+        self.page.on_message(dict(request,file_suitability_confirmed=False))
+        self.assertFalse(self.page.reply['success']);self.assertIn('请确认',self.page.reply['note'])
+        self.assertEqual(self.page._swap_settings()['sha256'],saved['sha256']);self.assertFalse(transport.requests)
+        self.page.on_message(request);self.assertTrue(self.page.reply['success'],self.page.reply)
+        self.assertNotEqual(self.page._swap_settings()['sha256'],saved['sha256'])
+
+    def test_none_swap_removed_capability_cannot_save(self):
+        transport,path,request=self.none_swap_setup();transport.device['supply_modes'].remove('none')
+        self.page.on_message(request);self.assertFalse(self.page.reply['success'])
+        self.assertIn('不支持',self.page.reply['note']);self.assertFalse(transport.requests)
 
     def test_save_custom_swap_and_persist(self):
         with temporary_directory() as folder:

@@ -27,6 +27,13 @@ class FleetConnection:
     def refresh(self):
         return self.source.refresh()
 
+    def observe_printer_task(self, binding):
+        observer=getattr(self.source,'observe_printer_task',None)
+        return observer(binding) if observer else None
+
+    def observe_submission(self, binding):
+        return self.source.observe_submission(binding)
+
     def command(self, request):
         if request.get('action') == 'submit':
             with self.lock:

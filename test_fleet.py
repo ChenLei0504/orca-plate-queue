@@ -109,7 +109,8 @@ class FleetTests(unittest.TestCase):
         a.start(self.transport.snapshot(),True);a.tick();self.transport.uploaded();self.state(a,'RUNNING')
         b.start(self.transport.snapshot(),True);b.tick();self.transport.uploaded();self.state(b,'RUNNING')
         self.transport.device('a1')['telemetry']['print_error']=1;a.tick()
-        self.assertFalse(a.data['running']);self.assertTrue(b.data['running']);b.tick()
+        self.assertTrue(a.data['running']);self.assertIn('device_fault_wait',a.data['active'])
+        self.assertNotIn('device_fault_wait',b.data['active']);self.assertTrue(b.data['running']);b.tick()
         self.assertTrue(b.data['running'])
 
     def test_stop_targets_only_the_requested_machine(self):

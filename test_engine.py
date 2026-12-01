@@ -250,11 +250,15 @@ class EngineTest(unittest.TestCase):
         with self.assertRaises(ValueError):self.s.start(self.transport.snapshot())
     def test_device_error_never_advances(self):
         self.begin();self.status('RUNNING');self.transport.device['telemetry']['print_error']=123;self.s.tick()
-        self.assertFalse(self.s.data['running'])
+        self.assertTrue(self.s.data['running'])
+        self.assertIn('device_fault_wait', self.s.data['active'])
+        self.assertEqual(len(self.transport.requests), 1)
 
     def test_hms_message_pauses_future_dispatch(self):
         self.begin();self.status('RUNNING');self.transport.device['telemetry']['hms_count']=1;self.s.tick()
-        self.assertFalse(self.s.data['running'])
+        self.assertTrue(self.s.data['running'])
+        self.assertIn('device_fault_wait', self.s.data['active'])
+        self.assertEqual(len(self.transport.requests), 1)
 
     def test_idle_hms_is_reported_as_device_alert_not_running_task(self):
         self.add()
@@ -482,11 +486,12 @@ class EngineTest(unittest.TestCase):
         self.s.tick();self.assertFalse(self.s.data['running'])
         self.assertEqual(len(self.transport.requests),1)
 
-    def test_fault_after_long_disconnect_still_requires_operator(self):
+    def test_fault_after_long_disconnect_waits_without_dispatch(self):
         self.begin(2);self.status('RUNNING');self.disconnect_for()
         self.transport.device['telemetry']['print_error']=123
-        self.s.tick();self.assertFalse(self.s.data['running'])
-        self.assertEqual(self.s.data['phase'],'recovery');self.assertEqual(len(self.transport.requests),1)
+        self.s.tick();self.assertTrue(self.s.data['running'])
+        self.assertIn('device_fault_wait', self.s.data['active'])
+        self.assertEqual(len(self.transport.requests),1)
 
     def test_stale_state_with_fresh_temperatures_waits_and_recovers(self):
         self.begin(2);self.status('RUNNING')

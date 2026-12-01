@@ -18,7 +18,7 @@ MOTION_ONLY_SWAP_HASHES = frozenset({
     '052d773aef9fe8f6494b857cd183d9f444d0db57389c87def0e2fd7e2f84618a',  # A1 0.4 / 01.11.11 Y40
 })
 
-def inspect_swap_file(path, nozzle=0.4):
+def inspect_swap_file(path, nozzle=0.4, user_supplied=False):
     if not isinstance(path, str) or not path.strip():
         raise ValueError('请选择套件提供的 A1 独立换盘 3MF 文件。')
     p = canonical_path(path.strip().strip('"'))
@@ -30,11 +30,15 @@ def inspect_swap_file(path, nozzle=0.4):
         gcodes = [n for n in z.namelist() if re.fullmatch(r'Metadata/plate_\d+\.gcode', n)]
         if len(gcodes) != 1 or z.getinfo(gcodes[0]).file_size > 300_000_000:
             raise ValueError('请选择只包含一个正式盘任务的独立换盘文件。')
-        gcode = z.read(gcodes[0]).decode('utf-8-sig')
-        starts = list(re.finditer(r'^\s*;start change plate\b', gcode, re.M | re.I))
-        ends = list(re.finditer(r'^\s*;end change plate\b', gcode, re.M | re.I))
-        if len(starts) != 1 or len(ends) != 1 or starts[0].start() >= ends[0].start():
-            raise ValueError('未找到完整的一组套件换盘标记；不将普通模型或合盘文件作为换盘任务。')
+        if user_supplied and z.getinfo(gcodes[0]).file_size > 64 * 1024 * 1024:
+            raise ValueError('换盘 G-code 超过正式接口的 64 MiB 限制。')
+        content = z.read(gcodes[0])  # CRC integrity only; preserve submitted bytes.
+        if not user_supplied:
+            gcode = content.decode('utf-8-sig')
+            starts = list(re.finditer(r'^\s*;start change plate\b', gcode, re.M | re.I))
+            ends = list(re.finditer(r'^\s*;end change plate\b', gcode, re.M | re.I))
+            if len(starts) != 1 or len(ends) != 1 or starts[0].start() >= ends[0].start():
+                raise ValueError('未找到完整的一组套件换盘标记；不将普通模型或合盘文件作为换盘任务。')
         settings_info = z.getinfo('Metadata/project_settings.config')
         if settings_info.file_size > 2_000_000:
             raise ValueError('换盘文件设置过大。')
@@ -65,7 +69,7 @@ def inspect_swap_file(path, nozzle=0.4):
         return dict(path=str(p), name=p.name, sha256=digest,
                     printer=settings['printer_model'], nozzle=nozzle, plate=plate_index,
                     filaments=filaments, filament_count=len(settings.get('filament_type', [])),
-                    motion_only=digest in MOTION_ONLY_SWAP_HASHES,
+                    motion_only=not user_supplied and digest in MOTION_ONLY_SWAP_HASHES,
                     bed_type=settings.get('curr_bed_type', 'auto'),
                     gcode=gcodes[0], thumbnail=plate_thumbnail(z, plate_index), validated=True)
 
@@ -77,3 +81,8 @@ def swap_plan(jobs, settings):
     waiting = [j for j in jobs if j['status'] in ('等待','发送中','打印中')]
     return [dict(after_id=a['id'], before_id=b['id'], file=settings.get('path', DEFAULT_SWAP_FILE),
                  status='等待', nozzle=settings.get('nozzle', .4)) for a, b in zip(waiting, waiting[1:])]
+
+
+def inspect_user_swap_file(path, nozzle=.4):
+    """Container/model/nozzle checks only; never certify G-code suitability."""
+    return inspect_swap_file(path, nozzle, user_supplied=True)

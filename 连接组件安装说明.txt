@@ -1,21 +1,8 @@
-Orca 队列连接适配器 0.7.6 · Windows x64
+0.7.18 标准接口安装 / Standard API installation
 
-目标：Open Bamboo 0.2.49（原生源码 21e0483），Orca 2.5.1。
-新增接口转发和 02.09.01 系列；保留现有核心，不捆绑或降级 Open Bamboo。
-本工具支持五个入口：02.03.00 / 02.08.01 / 02.08.04 / 02.09.01 / 默认入口。
-严格核对接口系列与全部导出函数；未经检查的其他接口组合会拒绝安装。
+安装并启用 Open Bamboo 0.2.66 或更新版本，完成其联网库更新，重启 Orca 并登录 Bambu Cloud。标准接口无需额外连接适配器。
 
-安装前保存工程并完全退出 Orca。请先完整解压，保持 bin、components.json、源码和许可证齐全。
-1. 选择 Orca 数据目录（例如 %APPDATA%\OrcaSlicer），检查后安装/重新适配。
-2. 如果 Open Bamboo 也将联网库安装到了 Orca 程序目录，再选择包含 orca-slicer.exe 和 OrcaSlicer.dll 的目录，检查后安装/重新适配。
-   例如 D:\Program Files\OrcaSlicer。写入受保护目录可能需要以管理员身份运行安装器。
-3. 每个选定目录独立备份。恢复时必须选择原目录；会保留后来由其他程序更新过的文件并报告冲突。
-4. 安装/启用队列 0.7.14，重启 Orca，继续使用原来的 Bambu Cloud 登录。
+Enable Open Bamboo 0.2.66 or later, complete its networking library update, restart Orca and sign in to Bambu Cloud. The standard API needs no separate connection adapter.
 
-Open Bamboo 再次更新仍可能覆盖桥接。先完成它的联网库更新，再运行适配器检查；不能只刷新队列页面。
-本工具不连接打印机，不修改账号、耗材配置、摄像头库或队列任务。测试使用副本与模拟 SDK，真实连接/打印仍需验收。
-
-English
-Adapter 0.7.6 targets Open Bamboo 0.2.49 native revision 21e0483 and adds the 02.09.01 ABI. It preserves the installed core verbatim and forwards reviewed exports only.
-Close Orca before installation. Select the Orca data directory to adapt its plugins folder. If Open Bamboo also installed libraries beside Orca, select that installation directory (both orca-slicer.exe and OrcaSlicer.dll must be present) and adapt it separately. Each location has its own backup/restore receipt. Protected program folders may require administrator access.
-Install queue 0.7.14, restart Orca and keep using its Bambu Cloud login. Later Open Bamboo updates may overwrite the adapter. Offline tests do not replace real-printer acceptance.
+旧版适配器仅供历史桥接方案；本次正式版不附带适配器或替换联网 DLL。
+Legacy adapters are only for the historical bridge path; this release includes none.

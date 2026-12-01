@@ -3,6 +3,7 @@ const {JSDOM}=require('./.ui-test-tools/node_modules/jsdom');
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const html=fs.readFileSync('plugin_page.html','utf8').replace(/<script src="(?:page_messages|page_i18n|plugin_page)\.js"><\/script>/g,'');
 const js=['page_messages.js','page_i18n.js','plugin_page.js'].map(name=>fs.readFileSync(name,'utf8')).join('\n');
+const currentBuild=fs.readFileSync('release_info.py','utf8').match(/QUEUE_BUILD_ID = '([^']+)'/)[1];
 const clone=v=>JSON.parse(JSON.stringify(v));
 const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a7xkAAAAASUVORK5CYII=';
 function fixture(){
@@ -299,25 +300,25 @@ function bundledFixture(){const s=fixture();s.components={available:true,ready:f
 
 
 test('update status verifies both page service build and loaded history capability',async()=>{
- const s=fixture();s.build_id='20261121.2';s.connection.devices[0].monitor_epoch='loaded-native-epoch';const t=launch(s);try{assert.match(t.el('buildLabel').textContent,/精简队列版.*20261121.2/);assert.match(t.el('buildService').textContent,/已更新.*20261121.2/);assert.equal(t.el('buildHistory').textContent,'连接组件：状态历史已启用');assert.match(t.el('connectionStatus').textContent,/状态历史已启用/)}finally{t.close()}
+ const s=fixture();s.build_id=currentBuild;s.connection.devices[0].monitor_epoch='loaded-native-epoch';const t=launch(s);try{assert.equal(t.el('buildLabel').textContent,'精简队列版 · '+currentBuild);assert.ok(t.el('buildService').textContent.includes('已更新')&&t.el('buildService').textContent.includes(currentBuild));assert.equal(t.el('buildHistory').textContent,'连接组件：状态历史已启用');assert.match(t.el('connectionStatus').textContent,/状态历史已启用/)}finally{t.close()}
 });
 test('new page cannot mistake an old loaded bridge for a complete update',async()=>{
- const s=fixture();s.build_id='20261121.2';const t=launch(s);try{assert.match(t.el('buildService').textContent,/已更新/);assert.match(t.el('buildHistory').textContent,/旧桥接.*完整重启/);assert.match(t.el('connectionStatus').textContent,/旧连接组件/)}finally{t.close()}
+ const s=fixture();s.build_id=currentBuild;const t=launch(s);try{assert.match(t.el('buildService').textContent,/已更新/);assert.match(t.el('buildHistory').textContent,/旧桥接.*完整重启/);assert.match(t.el('connectionStatus').textContent,/旧连接组件/)}finally{t.close()}
 });
 test('unmatched service or unavailable printer reports unknown update state clearly',async()=>{
  const s=fixture();s.connection={available:false,devices:[],reason:'未登录'};const t=launch(s);try{assert.match(t.el('buildService').textContent,/尚未匹配/);assert.equal(t.el('buildHistory').textContent,'连接组件：等待打印机状态');assert.equal(t.requests.some(r=>r.action==='connection_install'),false)}finally{t.close()}
 });
 test('AMS readiness checks the actually loaded material bridge separately from history',async()=>{
- const s=fixture();s.build_id='20261121.2';s.connection.devices[0].monitor_epoch='loaded-history';const t=launch(s);try{assert.match(t.el('buildMaterials').textContent,/旧组件.*完整重启/);s.connection.material_mapping_ready=true;t.set(s);assert.equal(t.el('buildMaterials').textContent,'耗材映射：完整 AMS 映射已启用');assert.equal(t.requests.some(r=>['start','submit'].includes(r.action)),false)}finally{t.close()}
+ const s=fixture();s.build_id=currentBuild;s.connection.devices[0].monitor_epoch='loaded-history';const t=launch(s);try{assert.match(t.el('buildMaterials').textContent,/旧组件.*完整重启/);s.connection.material_mapping_ready=true;t.set(s);assert.equal(t.el('buildMaterials').textContent,'耗材映射：完整 AMS 映射已启用');assert.equal(t.requests.some(r=>['start','submit'].includes(r.action)),false)}finally{t.close()}
 });
 test('native binding failure is shown separately from waiting for telemetry',async()=>{
- const s=fixture();s.build_id='20261121.2';s.connection={available:false,devices:[],error_code:'native_binding_failed',reason:'无法绑定 Orca 已加载的连接组件（TypeError）。请更新队列插件并完整退出、重启 Orca。'};const t=launch(s);try{assert.match(t.el('buildHistory').textContent,/绑定失败/);assert.equal(t.el('buildMaterials').textContent,'耗材映射：等待桥接恢复');assert.match(t.el('bridgeNotice').textContent,/TypeError/);assert.equal(t.requests.some(r=>['start','submit','connection_install'].includes(r.action)),false)}finally{t.close()}
+ const s=fixture();s.build_id=currentBuild;s.connection={available:false,devices:[],error_code:'native_binding_failed',reason:'无法绑定 Orca 已加载的连接组件（TypeError）。请更新队列插件并完整退出、重启 Orca。'};const t=launch(s);try{assert.match(t.el('buildHistory').textContent,/绑定失败/);assert.equal(t.el('buildMaterials').textContent,'耗材映射：等待桥接恢复');assert.match(t.el('bridgeNotice').textContent,/TypeError/);assert.equal(t.requests.some(r=>['start','submit','connection_install'].includes(r.action)),false)}finally{t.close()}
 });
 test('connection guide is read-only in both local and cloud variants',async()=>{
  for(const state of [fixture(),bundledFixture()]){const t=launch(state);try{assert.equal(t.el('openConnection').hidden,false);assert.equal(t.w.document.getElementById('installComponents'),null);assert.equal(t.w.document.getElementById('restoreComponents'),null);t.el('openConnection').click();await tick();assert.equal(t.el('connectionDialog').open,true);assert.match(t.el('connectionDialog').textContent,/独立安装/);assert.equal(t.requests.some(r=>/^connection_/.test(r.action)),false);t.el('closeConnection').click();assert.equal(t.el('connectionDialog').open,false)}finally{t.close()}}
 });
 test('legacy component state cannot enable an installation action',async()=>{
- const s=bundledFixture();s.components.can_install=true;s.components.restore_available=true;s.components.ready=true;const t=launch(s);try{t.el('openConnection').click();await tick();assert.equal(t.w.document.getElementById('installComponents'),null);assert.equal(t.requests.some(r=>['connection_install','connection_restore'].includes(r.action)),false);assert.match(t.el('componentNote').textContent,/保留现有联网核心/)}finally{t.close()}
+ const s=bundledFixture();s.components.can_install=true;s.components.restore_available=true;s.components.ready=true;const t=launch(s);try{t.el('openConnection').click();await tick();assert.equal(t.w.document.getElementById('installComponents'),null);assert.equal(t.requests.some(r=>['connection_install','connection_restore'].includes(r.action)),false);assert.match(t.el('componentNote').textContent,/复用 Orca 已加载的联网库/)}finally{t.close()}
 });
 
 test('connection downloads use a pinned public release without installer commands',async()=>{
@@ -497,5 +498,108 @@ test('standard API read-only mode displays status without suggesting adapter rep
  const t=launch(s);try{assert.equal(t.el('printerBadge').textContent,'打印中');assert.match(t.el('buildHistory').textContent,/标准接口/);assert.match(t.el('buildMaterials').textContent,/仅展示 AMS/);assert.equal(t.el('startQueue').disabled,true);assert.equal(t.el('preflight').disabled,true);assert.equal(t.el('quickAdd').disabled,true);assert.match(t.el('bridgeNotice').textContent,/只读/);assert.doesNotMatch(t.el('connectionStatus').textContent,/旧连接组件/);await chooseLanguage(t,'en');assert.match(t.el('cloudBadge').textContent,/read-only/);assert.match(t.el('runStatus').textContent,/cannot run/);assert.equal(t.requests.some(r=>['start','stop_queue','pause_print','resume_monitor'].includes(r.action)),false)}finally{t.close()}
 });
 
+test('device alert recovery messages remain visible in Chinese and English',async()=>{
+ const s=fixture();s.data.running=true;s.data.phase='monitoring';s.data.jobs[0].status='打印中';s.data.active={kind:'model',job_id:'job1',request_id:'attempt1',seen_running:true,identity:{subtask_id:'1'},device_fault_wait:{fields:['print_error']}};s.connection.devices[0].telemetry.gcode_state='PAUSE';s.data.reason='设备告警，持续监控本盘；等待告警清除后再核对任务，不发送后续任务。';
+ const t=launch(s);try{assert.match(t.el('runStatus').textContent,/持续监控本盘/);await chooseLanguage(t,'en');assert.match(t.el('runStatus').textContent,/Printer alert: monitoring this plate/);assert.equal(t.requests.some(r=>['start','stop_queue','pause_print','resume_print'].includes(r.action)),false)}finally{t.close()}
+});
+
+
+test('standard command API waits for correlation and disables unsupported controls',async()=>{
+ const s=fixture();s.connection.standard_api=true;s.connection.can_submit=true;s.connection.read_only=false;s.data.running=true;s.data.phase='monitoring';s.data.jobs[0].status='发送中';s.data.active={kind:'model',job_id:'job1',request_id:'attempt1',tag:'oq_test',standard_binding:{submission_scope:'scope1'},standard_job_id:'j1',seen_running:false,identity:{}};s.data.reason='正式接口已接收任务，等待打印机关联回报；发送成功不代表打印完成。';s.connection.devices[0].telemetry.gcode_state='RUNNING';s.connection.devices[0].command_kinds=['print','pause','resume','stop'];
+ const t=launch(s);try{assert.match(t.el('runStatus').textContent,/等待打印机关联/);assert.equal(t.el('phaseBadge').textContent,'等待任务关联');assert.equal(t.el('stopQueue').disabled,true);const buttons=[...t.el('currentJob').querySelectorAll('button')];assert.equal(buttons.find(b=>b.textContent==='暂停打印').disabled,true);assert.equal(buttons.find(b=>b.textContent==='跳过零件').disabled,true);assert.match(t.el('buildHistory').textContent,/等待实机验证/);assert.doesNotMatch(t.el('connectionStatus').textContent,/旧连接组件/);await chooseLanguage(t,'en');assert.match(t.el('runStatus').textContent,/Waiting for correlated/);assert.equal(t.requests.some(r=>['start','pause_print','stop_queue'].includes(r.action)),false)}finally{t.close()}
+});
+test('standard API controls require matching live identity and skip stays disabled',async()=>{
+ const s=fixture();s.connection.standard_api=true;s.data.running=true;s.data.phase='monitoring';s.data.jobs[0].status='打印中';s.data.active={kind:'model',job_id:'job1',tag:'oq_test',standard_binding:{submission_scope:'scope1'},standard_job_id:'j1',seen_running:true,identity:{job_id:'j1'}};Object.assign(s.connection.devices[0],{standard_job_id:'j1',command_kinds:['print','pause','resume','stop']});Object.assign(s.connection.devices[0].telemetry,{gcode_state:'RUNNING',subtask_name:'oq_test'});
+ const t=launch(s);try{const buttons=[...t.el('currentJob').querySelectorAll('button')];assert.equal(buttons.find(b=>b.textContent==='暂停打印').disabled,false);assert.equal(buttons.find(b=>b.textContent==='跳过零件').disabled,true);assert.equal(t.el('stopQueue').disabled,false);assert.equal(t.el('completeContinue').hidden,true)}finally{t.close()}
+});
+test('standard API automatic swap cannot look ready from an old cached report',async()=>{
+ const s=fixture();s.connection.standard_api=true;for(const r of Object.values(s.setup))Object.assign(r,{configured:true,ready:true});
+ const t=launch(s);try{assert.equal(t.el('startQueue').textContent.trim(),'切换手动换板');assert.match(t.el('runStatus').textContent,/不支持无需自动进料/);await chooseLanguage(t,'en');assert.equal(t.el('startQueue').textContent.trim(),'Use manual plate changes')}finally{t.close()}
+});
+
+
+test('no automatic loading requires explicit suitability confirmation before save',async()=>{
+ const s=fixture();s.connection.standard_api=true;s.connection.devices[0].supply_modes=['ams','external','none'];s.connection.devices[0].command_kinds=['print'];
+ const t=launch(s);try{t.el('openSwap').click();assert.equal(t.el('swapNoFeed').checked,false);t.el('swapNoFeed').click();assert.equal(t.el('swapFileConfirmLabel').hidden,false);t.el('saveSwap').click();await tick();assert.match(t.el('swapError').textContent,/请确认/);assert.equal(t.requests.some(r=>r.action==='save_swap'),false);t.el('swapFileConfirmed').click();await chooseLanguage(t,'en');assert.equal(t.el('swapFileConfirmed').checked,true);assert.match(t.el('swapNoFeedGroup').textContent,/file is sent unchanged/);t.el('saveSwap').click();await tick();const req=t.requests.find(r=>r.action==='save_swap');assert.equal(req.no_auto_feed,true);assert.equal(req.file_suitability_confirmed,true);assert.equal(t.requests.some(r=>r.action==='start'),false)}finally{t.close()}
+});
+test('changing swap path or nozzle clears suitability confirmation while polling preserves drafts',async()=>{
+ const s=fixture();s.connection.standard_api=true;s.connection.devices[0].supply_modes=['none'];Object.assign(s.swap_settings,{no_auto_feed:true,sha256:'abc',no_auto_feed_confirmed_sha256:'abc'});
+ const t=launch(s);try{t.el('openSwap').click();assert.equal(t.el('swapFileConfirmed').checked,true);t.el('swapPath').value='E:/new.3mf';t.el('swapPath').dispatchEvent(new t.w.Event('input'));assert.equal(t.el('swapFileConfirmed').checked,false);t.set(s);assert.equal(t.el('swapPath').value,'E:/new.3mf');assert.equal(t.el('swapFileConfirmed').checked,false);t.el('swapFileConfirmed').click();t.el('swapNozzle').value='0.6';t.el('swapNozzle').dispatchEvent(new t.w.Event('input'));assert.equal(t.el('swapFileConfirmed').checked,false)}finally{t.close()}
+});
+test('confirmed no-loading swap is ready only while capability is advertised',async()=>{
+ const s=fixture();s.connection.standard_api=true;s.connection.devices[0].supply_modes=['none'];s.connection.devices[0].command_kinds=['print'];Object.assign(s.swap_settings,{motion_only:false,no_auto_feed:true,sha256:'abc',no_auto_feed_confirmed_sha256:'abc'});for(const r of Object.values(s.setup))Object.assign(r,{configured:true,ready:true});
+ const t=launch(s);try{assert.equal(t.el('startQueue').textContent.trim(),'检查并开始');t.el('openSwap').click();assert.equal(t.el('swapPrintSettings').hidden,true);assert.match(t.el('swapStatus').textContent,/不验证 G-code/);t.el('swapDialog').close();s.connection.devices[0].supply_modes=[];t.set(s);assert.equal(t.el('startQueue').textContent.trim(),'切换手动换板');assert.equal(t.requests.some(r=>r.action==='start'),false)}finally{t.close()}
+});
+
+
+test('one-shot swap works with empty queue and requires check plus acknowledgement',async()=>{
+ const s=emptyImportFixture();Object.assign(s.swap_settings,fixture().swap_settings,{sha256:'a'.repeat(64)});
+ const t=launch(s);try{assert.equal(t.el('openSwapTest').disabled,false);t.el('openSwapTest').click();assert.equal(t.el('swapTestDialog').open,true);assert.equal(t.requests.filter(r=>r.action==='run_swap_test').length,0);await tick();assert.equal(t.el('confirmSwapTest').disabled,true);assert.match(t.el('swapTestSummary').textContent,/A1/);t.el('swapTestReady').click();assert.equal(t.el('confirmSwapTest').disabled,false);t.el('confirmSwapTest').click();t.el('confirmSwapTest').click();await tick();const req=t.requests.filter(r=>r.action==='run_swap_test');assert.equal(req.length,1);assert.equal(req[0].device_id,'fixture-a1');assert.equal(req[0].sha256,'a'.repeat(64));assert.equal(req[0].confirmed,true);assert.equal(t.requests.some(r=>r.action==='start'),false)}finally{t.close()}
+});
+test('one-shot swap failed checks never enable dispatch',async()=>{
+ const s=fixture();s.swap_settings.sha256='a'.repeat(64);const t=launch(s);try{t.preflightError='设备忙碌';t.el('openSwapTest').click();t.el('swapTestReady').click();await tick();assert.equal(t.el('confirmSwapTest').disabled,true);assert.match(t.el('swapTestError').textContent,/忙碌/);assert.equal(t.requests.some(r=>r.action==='run_swap_test'),false)}finally{t.close()}
+});
+test('one-shot swap cancellation and late checks cannot approve another dialog',async()=>{
+ const s=fixture();s.swap_settings.sha256='a'.repeat(64);const t=launch(s);try{t.deferPreflight=true;t.el('openSwapTest').click();t.el('cancelSwapTest').click();t.el('openSwapTest').click();t.el('swapTestReady').click();t.flushPreflight();await tick();assert.equal(t.el('confirmSwapTest').disabled,true);t.flushPreflight();await tick();assert.equal(t.el('confirmSwapTest').disabled,false);assert.equal(t.requests.some(r=>r.action==='run_swap_test'),false)}finally{t.close()}
+});
+test('one-shot swap file change invalidates confirmation',async()=>{
+ const s=fixture();s.swap_settings.sha256='a'.repeat(64);const t=launch(s);try{t.el('openSwapTest').click();await tick();t.el('swapTestReady').click();s.swap_settings.sha256='b'.repeat(64);t.set(s);assert.equal(t.el('swapTestDialog').open,false);assert.equal(t.el('confirmSwapTest').disabled,true);assert.equal(t.requests.some(r=>r.action==='run_swap_test'),false)}finally{t.close()}
+});
+test('one-shot swap is unavailable for P1S or an active queue',async()=>{
+ for(const change of ['p1','active','running']){const s=fixture();s.swap_settings.sha256='a'.repeat(64);if(change==='p1')s.connection.devices[0].model='C12';else if(change==='active')s.data.active={kind:'swap',tag:'test'};else s.data.running=true;const t=launch(s);try{assert.equal(t.el('openSwapTest').disabled,true);if(change==='p1')assert.equal(t.el('openSwapTest').hidden,true)}finally{t.close()}}
+});
+test('one-shot swap confirmation is bilingual and language changes do not submit',async()=>{
+ const s=fixture();s.swap_settings.sha256='a'.repeat(64);const t=launch(s);try{t.el('openSwapTest').click();await tick();t.el('swapTestReady').click();await chooseLanguage(t,'en');assert.match(t.el('swapTestDialog').textContent,/No subsequent print/);assert.equal(t.el('swapTestReady').checked,true);assert.equal(t.requests.some(r=>r.action==='run_swap_test'),false)}finally{t.close()}
+});
+
+test('locally observed swap completion is displayed separately from execution confirmation',async()=>{
+ const s=fixture();s.connection.standard_api=true;s.data.running=true;s.data.phase='monitoring';s.data.active={kind:'swap',tag:'oq_test',swap_test_id:'test',standard_binding:{},local_monitor:{terminal:'completed',stage:'terminal_observed',end_execution_verified:false}};s.data.reason='等待任务关联';
+ const t=launch(s);try{assert.match(t.el('currentJob').textContent,/已记录换盘完成回报/);assert.equal(t.el('phaseBadge').textContent,'等待结束确认');assert.match(t.el('runStatus').textContent,/不会自动续盘/);await chooseLanguage(t,'en');assert.match(t.el('runStatus').textContent,/End-of-execution is unverified/);assert.equal(t.requests.some(r=>['start','confirm_plate','run_swap_test'].includes(r.action)),false)}finally{t.close()}
+});
+test('a local identity conflict is never displayed as verified completion',async()=>{
+ const s=fixture();s.data.running=false;s.data.phase='recovery';s.data.active={kind:'swap',tag:'oq_test',swap_test_id:'test',local_monitor:{terminal:null,stage:'review'}};
+ const t=launch(s);try{assert.doesNotMatch(t.el('currentJob').textContent,/已记录换盘完成回报/);assert.equal(t.requests.some(r=>r.action==='start'),false)}finally{t.close()}
+});
+function finishedSwapFixture(){const s=fixture();s.connection.standard_api=true;s.data.running=true;s.data.phase='monitoring';s.data.active={kind:'swap',request_id:'attempt-swap',tag:'oq_test',swap_test_id:'test',local_monitor:{terminal:'completed',seen_running:true,stage:'terminal_observed'}};Object.assign(s.connection.devices[0],{standard_state:'idle'});s.connection.devices[0].telemetry.gcode_state='FINISH';return s}
+test('operator can finish a completed swap test without stopping or starting a printer',async()=>{
+ const s=finishedSwapFixture(),t=launch(s);try{assert.equal(t.el('reviewSwapTest').hidden,false);assert.equal(t.el('reviewSwapTest').disabled,false);t.el('reviewSwapTest').click();assert.equal(t.el('confirmSwapFinish').disabled,true);t.el('swapFinishReady').click();await chooseLanguage(t,'en');assert.match(t.el('swapFinishDialog').textContent,/queue stays paused/);assert.equal(t.el('swapFinishReady').checked,true);t.el('confirmSwapFinish').click();t.el('confirmSwapFinish').click();await tick();const req=t.requests.filter(r=>r.action==='finish_swap_test');assert.equal(req.length,1);assert.equal(req[0].attempt_id,'attempt-swap');assert.equal(req[0].device_id,'fixture-a1');assert.equal(req[0].confirmed,true);assert.equal(t.requests.some(r=>['start','stop_queue','run_swap_test','confirm_plate'].includes(r.action)),false)}finally{t.close()}
+});
+test('swap completion dialog is invalidated by another attempt and cancellation does nothing',async()=>{
+ const s=finishedSwapFixture(),t=launch(s);try{t.el('reviewSwapTest').click();t.el('swapFinishReady').click();s.data.active.request_id='new-attempt';t.set(s);assert.equal(t.el('swapFinishDialog').open,false);assert.equal(t.el('confirmSwapFinish').disabled,true);t.el('reviewSwapTest').click();t.el('cancelSwapFinish').click();assert.equal(t.requests.some(r=>r.action==='finish_swap_test'),false)}finally{t.close()}
+});
+test('swap completion review rejects busy stale and non-test tasks in the UI',async()=>{
+ for(const variant of ['busy','stale','normal','conflict']){const s=finishedSwapFixture();if(variant==='busy')s.connection.devices[0].standard_state='printing';if(variant==='stale')s.connection.devices[0].state_age_ms=16000;if(variant==='normal')delete s.data.active.swap_test_id;if(variant==='conflict')s.data.active.local_monitor.stage='review';const t=launch(s);try{assert.ok(t.el('reviewSwapTest').disabled||t.el('reviewSwapTest').hidden);assert.equal(t.requests.some(r=>r.action==='finish_swap_test'),false)}finally{t.close()}}
+});
+function localPrintingFixture(){const s=fixture(),d=s.connection.devices[0];s.connection.standard_api=true;s.data.running=true;s.data.phase='monitoring';s.data.reason='任务已受理，正在等待打印机启动并关联本盘；不会重复发送。';s.data.jobs[0].status='打印中';s.data.active={kind:'model',job_id:'job1',tag:'oq_current',standard_binding:{submission_scope:'scope1'},standard_job_id:'receipt-only',identity:{},seen_running:false,local_monitor:{device_id:d.id,generation:'g1',job_key:'printer-job',seen_running:true,stage:'printing'}};d.connection_generation='g1';d.observed_job={job_key:'printer-job',task_tag:'oq_current',state:'printing'};d.telemetry={gcode_state:'RUNNING',subtask_name:'oq_current',mc_percent:72,layer_num:7,total_layer_num:10};s.fleet=[{id:d.id,running:true,phase:'monitoring',active:true,pending:1}];return s}
+test('matched local printing shows progress without enabling native control',async()=>{
+ const t=launch(localPrintingFixture());try{assert.match(t.el('currentJob').textContent,/72%/);assert.doesNotMatch(t.el('currentJob').textContent,/等待打印机启动/);assert.equal(t.el('phaseBadge').textContent,'打印中');assert.match(t.el('runStatus').textContent,/72%/);assert.doesNotMatch(t.el('fleetQueues').textContent,/队列待开始/);assert.match(t.el('fleetQueues').textContent,/队列运行中/);assert.equal(t.el('stopQueue').disabled,true);const b=[...t.el('currentJob').querySelectorAll('button')].find(x=>x.textContent==='暂停打印');assert.equal(b.disabled,true);await chooseLanguage(t,'en');assert.match(t.el('currentJob').textContent,/72%/);assert.equal(t.requests.some(r=>['start','stop_queue','confirm_plate'].includes(r.action)),false)}finally{t.close()}
+});
+test('foreign stale or changed-generation reports never populate this plate progress',async()=>{
+ for(const kind of ['key','tag','generation','stale','review']){const s=localPrintingFixture(),d=s.connection.devices[0];if(kind==='key')d.observed_job.job_key='other';if(kind==='tag')d.observed_job.task_tag='other';if(kind==='generation')d.connection_generation='g2';if(kind==='stale')d.state_age_ms=16001;if(kind==='review')s.data.active.local_monitor.stage='review';const t=launch(s);try{assert.doesNotMatch(t.el('currentJob').textContent,/72%/);assert.equal(t.el('currentTaskBadge').textContent,'等待任务关联')}finally{t.close()}}
+});
+test('locally matched paused print displays pause and progress consistently',async()=>{
+ const s=localPrintingFixture();s.data.active.local_monitor.stage='paused';s.connection.devices[0].observed_job.state='paused';s.connection.devices[0].telemetry.gcode_state='PAUSE';const t=launch(s);try{assert.equal(t.el('phaseBadge').textContent,'打印已暂停');assert.equal(t.el('currentTaskBadge').textContent,'打印已暂停');assert.match(t.el('currentJob').textContent,/72%/)}finally{t.close()}
+});
+test('owned completion settling is bilingual and does not promise a manual-only hold',async()=>{
+ const s=localPrintingFixture(),a=s.data.active,d=s.connection.devices[0];a.local_monitor.stage='terminal_observed';a.local_monitor.terminal='completed';a.local_completion={state:'settling',source:'queue_device_history'};d.telemetry.gcode_state='FINISH';d.observed_job.state='completed';s.data.reason='已跟踪到本盘完成，正在复核设备持续空闲；确认后按队列设置继续。';
+ const t=launch(s);try{assert.equal(t.el('phaseBadge').textContent,'正在确认完成');assert.equal(t.el('currentTaskBadge').textContent,'正在确认完成');assert.match(t.el('runStatus').textContent,/持续空闲/);assert.doesNotMatch(t.el('runStatus').textContent,/不会自动续盘/);await chooseLanguage(t,'en');assert.match(t.el('runStatus').textContent,/remains idle/);assert.equal(t.requests.some(r=>['start','stop_queue','confirm_plate'].includes(r.action)),false)}finally{t.close()}
+});
+test('owned swap settling is visible without changing one-shot controls',async()=>{
+ const s=finishedSwapFixture();s.data.running=true;s.data.phase='monitoring';s.data.active.local_completion={state:'settling',source:'queue_device_history'};s.data.reason='已跟踪到本盘完成，正在复核设备持续空闲；确认后按队列设置继续。';const t=launch(s);try{assert.match(t.el('currentJob').textContent,/正在确认换盘完成/);assert.equal(t.el('phaseBadge').textContent,'正在确认完成');assert.equal(t.requests.some(r=>r.action==='run_swap_test'),false)}finally{t.close()}
+});
+test('matched completion shows its actual blocker in both languages',async()=>{
+ const s=localPrintingFixture(),a=s.data.active;a.local_monitor.stage='terminal_observed';a.local_monitor.terminal='completed';a.standard_observation={job:{state:'completed',terminal:{correlation:'matched'}}};s.connection.devices[0].telemetry.gcode_state='FINISH';s.data.reason='本盘完成回报与当前连接不一致，正在重新核对；不会重复发送任务。';
+ const t=launch(s);try{assert.match(t.el('runStatus').textContent,/连接不一致/);assert.doesNotMatch(t.el('runStatus').textContent,/尚未确认结束执行/);await chooseLanguage(t,'en');assert.match(t.el('runStatus').textContent,/connection generation/);assert.equal(t.requests.some(r=>['start','stop_queue'].includes(r.action)),false)}finally{t.close()}
+});
+test('stable installation guide prefers standard API in both languages',async()=>{
+ const s=fixture();s.connection.standard_api=true;const t=launch(s);try{
+  assert.match(t.el('legacyConnectionPanel').querySelector('[data-standard-install]').textContent,/无需额外连接适配器/);
+  assert.equal(t.el('legacyAdapterHelp').open,false);
+  await chooseLanguage(t,'en');
+  assert.match(t.el('legacyConnectionPanel').querySelector('[data-standard-install]').textContent,/no separate connection adapter/);
+  assert.match(t.el('componentNote').textContent,/no separate adapter/);
+  assert.equal(t.requests.some(r=>r.action==='connection_install'),false);
+ }finally{t.close()}
+});
 module.exports={fixture,multiFixture,amsFixture,emptyImportFixture,bundledFixture};
 if(require.main===module)(async()=>{for(const [name,fn] of tests){await fn();console.log('PASS',name)}console.log(tests.length+' page workflow tests passed; no real printer calls.');})().catch(e=>{console.error(e);process.exitCode=1});

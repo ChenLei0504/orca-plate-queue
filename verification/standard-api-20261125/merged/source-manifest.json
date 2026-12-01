@@ -1,0 +1,14 @@
+{
+  "upstream_revision": "ddc99094c4e9d90fe33c0d80942fabe35e487d3d",
+  "files": {
+    "src/queue_api.cpp": "c98400360da2b052956c5c8cebf142a3e827dc09d3fbc36c297c40739c41dfb5",
+    "src/cloud_print.cpp": "2b792c5a4dae564cceeb94e8ff1f87993d7ca0bb7066bbb18fce8474b0860060",
+    "src/config.cpp": "5cff30721c13d0cfa889144091219226e7324fb50459d741679b8890e4602db9",
+    "src/zip_read.cpp": "2947f3b0e139bd53dea78b875578d9f4aeb00d7accf42b38461bfc684488b4a4",
+    "include/obn/json_lite.hpp": "d596e8f0547e2fc777b898f2c060323d0a406b8d2a2574feced5eec7af8166c9",
+    "include/obn/bambu_networking.hpp": "a32e591d6f6c30644771261f8bbe9c139574643a83f59cea8f453ff3793d288f",
+    "src/json_lite.cpp": "15e5a19411356f1d91215584e9cfb608412324e58ec5c994c77e0f7c260efebb",
+    "legacy/queue_commands.inc": "a9ed19a5c9f3cc77f30d342760c03523ae7f2480cdc6607c5db260863028ff0d"
+  },
+  "scope": "Extracted actual parameter builders and isolated file-open expressions; not an installed-library or printer test."
+}

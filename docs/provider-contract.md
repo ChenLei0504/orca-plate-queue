@@ -1,3 +1,5 @@
+> 历史设计草案。当前采用已加载 Open Bamboo 标准 C API；现行职责与实现参见 [队列架构](queue-architecture.md)。下文的“尚未实现”只描述该旧独立 DLL 方案。
+
 # 独立队列连接接口（开发草案） / Independent queue provider API
 
 **状态：我们一侧的独立 DLL 原型和 Python 接入已实现，虚拟宿主测试通过。Orca / Open Bamboo 尚未实现此接口，不能直接用于真实打印。**

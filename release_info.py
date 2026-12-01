@@ -1,5 +1,5 @@
-QUEUE_VERSION = '0.7.17'
-QUEUE_BUILD_ID = '20261121.2'
+QUEUE_VERSION = '0.7.18'
+QUEUE_BUILD_ID = '20261201.3'
 CONNECTION_VERSION = '0.7.6'
 CONNECTION_DOWNLOAD_URL = 'https://github.com/ChenLei0504/orca-plate-queue/releases/download/v0.7.14/Orca-Queue-Connection-0.7.6-Windows-x64.zip'
 CONNECTION_SHA256 = 'a1005fb06bb57e5c6517fb831481cfa29768ef31f97b858cdfaeffed0e9e11f3'

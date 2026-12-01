@@ -1,0 +1,664 @@
+[
+  {
+    "name": "capabilities",
+    "request": {
+      "api": 1,
+      "request_id": "request-001",
+      "op": "capabilities"
+    },
+    "response": {
+      "api": 1,
+      "request_id": "request-001",
+      "instance_id": "instance-1",
+      "session_epoch": "session-A",
+      "capabilities_revision": "cap-1",
+      "ok": true,
+      "op": "capabilities",
+      "result": {
+        "api_versions": [
+          1
+        ],
+        "operations": [
+          "capabilities",
+          "client.open",
+          "client.close",
+          "devices.list",
+          "watch.set",
+          "snapshot.get",
+          "events.poll",
+          "command.submit",
+          "command.get"
+        ],
+        "command_kinds": [
+          "print",
+          "pause",
+          "resume",
+          "stop",
+          "skip_objects",
+          "cancel_upload"
+        ],
+        "features": [
+          "multi_printer",
+          "event_polling",
+          "single_nozzle_material_mapping"
+        ],
+        "limits": {
+          "max_devices_per_client": 32,
+          "max_clients": 4,
+          "max_pending_commands": 8,
+          "max_command_receipts_per_client": 4096,
+          "event_capacity": 4096,
+          "event_retention_seconds": 900,
+          "poll_min_interval_ms": 500,
+          "max_request_bytes": 65536,
+          "max_response_bytes": 2097152
+        },
+        "session_state": "ready"
+      }
+    }
+  },
+  {
+    "name": "client.open",
+    "request": {
+      "api": 1,
+      "request_id": "request-001",
+      "op": "client.open",
+      "params": {
+        "name": "Orca Plate Queue",
+        "lease_seconds": 120
+      }
+    },
+    "response": {
+      "api": 1,
+      "request_id": "request-001",
+      "instance_id": "instance-1",
+      "session_epoch": "session-A",
+      "capabilities_revision": "cap-1",
+      "ok": true,
+      "op": "client.open",
+      "result": {
+        "client_id": "client-1",
+        "lease_seconds": 120
+      }
+    }
+  },
+  {
+    "name": "client.close",
+    "request": {
+      "api": 1,
+      "request_id": "request-001",
+      "client_id": "client-1",
+      "session_epoch": "session-A",
+      "op": "client.close"
+    },
+    "response": {
+      "api": 1,
+      "request_id": "request-001",
+      "instance_id": "instance-1",
+      "session_epoch": "session-A",
+      "capabilities_revision": "cap-1",
+      "ok": true,
+      "op": "client.close",
+      "result": {
+        "closed": true
+      }
+    }
+  },
+  {
+    "name": "devices.list",
+    "request": {
+      "api": 1,
+      "request_id": "request-001",
+      "client_id": "client-1",
+      "session_epoch": "session-A",
+      "op": "devices.list"
+    },
+    "response": {
+      "api": 1,
+      "request_id": "request-001",
+      "instance_id": "instance-1",
+      "session_epoch": "session-A",
+      "capabilities_revision": "cap-1",
+      "ok": true,
+      "op": "devices.list",
+      "result": {
+        "devices": [
+          {
+            "device_id": "printer-A",
+            "name": "A1 fixture",
+            "model": "A1"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "watch.set",
+    "request": {
+      "api": 1,
+      "request_id": "request-001",
+      "client_id": "client-1",
+      "session_epoch": "session-A",
+      "op": "watch.set",
+      "params": {
+        "device_ids": [
+          "printer-A"
+        ]
+      }
+    },
+    "response": {
+      "api": 1,
+      "request_id": "request-001",
+      "instance_id": "instance-1",
+      "session_epoch": "session-A",
+      "capabilities_revision": "cap-1",
+      "ok": true,
+      "op": "watch.set",
+      "result": {
+        "device_ids": [
+          "printer-A"
+        ],
+        "cursor": "cursor-100",
+        "printers": [
+          {
+            "device_id": "printer-A",
+            "name": "A1 fixture",
+            "model": "A1",
+            "online": true,
+            "connection_generation": "connection-1",
+            "status_age_ms": 100,
+            "state": "busy",
+            "job": {
+              "job_key": "job-1",
+              "task_tag": "queue_001",
+              "origin": "this_client",
+              "state": "printing",
+              "progress_percent": 20
+            },
+            "slots": [
+              {
+                "slot_id": "ams-1-slot-1",
+                "source": "ams",
+                "type": "PETG",
+                "color": "#000000",
+                "present": true
+              }
+            ],
+            "commands": [
+              "print",
+              "pause",
+              "resume",
+              "stop",
+              "skip_objects"
+            ],
+            "print_options": [
+              "bed_leveling",
+              "timelapse"
+            ],
+            "temperature": {
+              "nozzle_c": 250,
+              "bed_c": 70
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "snapshot.get",
+    "request": {
+      "api": 1,
+      "request_id": "request-001",
+      "client_id": "client-1",
+      "session_epoch": "session-A",
+      "op": "snapshot.get",
+      "params": {
+        "device_ids": [
+          "printer-A"
+        ]
+      }
+    },
+    "response": {
+      "api": 1,
+      "request_id": "request-001",
+      "instance_id": "instance-1",
+      "session_epoch": "session-A",
+      "capabilities_revision": "cap-1",
+      "ok": true,
+      "op": "snapshot.get",
+      "result": {
+        "cursor": "cursor-100",
+        "printers": [
+          {
+            "device_id": "printer-A",
+            "name": "A1 fixture",
+            "model": "A1",
+            "online": true,
+            "connection_generation": "connection-1",
+            "status_age_ms": 100,
+            "state": "busy",
+            "job": {
+              "job_key": "job-1",
+              "task_tag": "queue_001",
+              "origin": "this_client",
+              "state": "printing",
+              "progress_percent": 20
+            },
+            "slots": [
+              {
+                "slot_id": "ams-1-slot-1",
+                "source": "ams",
+                "type": "PETG",
+                "color": "#000000",
+                "present": true
+              }
+            ],
+            "commands": [
+              "print",
+              "pause",
+              "resume",
+              "stop",
+              "skip_objects"
+            ],
+            "print_options": [
+              "bed_leveling",
+              "timelapse"
+            ],
+            "temperature": {
+              "nozzle_c": 250,
+              "bed_c": 70
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "events.poll",
+    "request": {
+      "api": 1,
+      "request_id": "request-001",
+      "client_id": "client-1",
+      "session_epoch": "session-A",
+      "op": "events.poll",
+      "params": {
+        "cursor": "cursor-100",
+        "limit": 64
+      }
+    },
+    "response": {
+      "api": 1,
+      "request_id": "request-001",
+      "instance_id": "instance-1",
+      "session_epoch": "session-A",
+      "capabilities_revision": "cap-2",
+      "ok": true,
+      "op": "events.poll",
+      "result": {
+        "next_cursor": "cursor-105",
+        "has_more": false,
+        "events": [
+          {
+            "cursor": "cursor-101",
+            "session_epoch": "session-A",
+            "capabilities_revision": "cap-1",
+            "kind": "printer.status",
+            "data": {
+              "device_id": "printer-A",
+              "name": "A1 fixture",
+              "model": "A1",
+              "online": true,
+              "connection_generation": "connection-1",
+              "status_age_ms": 100,
+              "state": "busy",
+              "job": {
+                "job_key": "job-1",
+                "task_tag": "queue_001",
+                "origin": "this_client",
+                "state": "printing",
+                "progress_percent": 20
+              },
+              "slots": [
+                {
+                  "slot_id": "ams-1-slot-1",
+                  "source": "ams",
+                  "type": "PETG",
+                  "color": "#000000",
+                  "present": true
+                }
+              ],
+              "commands": [
+                "print",
+                "pause",
+                "resume",
+                "stop",
+                "skip_objects"
+              ],
+              "print_options": [
+                "bed_leveling",
+                "timelapse"
+              ],
+              "temperature": {
+                "nozzle_c": 250,
+                "bed_c": 70
+              }
+            }
+          },
+          {
+            "cursor": "cursor-102",
+            "session_epoch": "session-A",
+            "capabilities_revision": "cap-1",
+            "kind": "job.state",
+            "data": {
+              "device_id": "printer-A",
+              "connection_generation": "connection-1",
+              "job": {
+                "job_key": "job-1",
+                "task_tag": "queue_001",
+                "origin": "this_client",
+                "state": "completed",
+                "progress_percent": 100
+              },
+              "evidence": "printer_report"
+            }
+          },
+          {
+            "cursor": "cursor-103",
+            "session_epoch": "session-A",
+            "capabilities_revision": "cap-1",
+            "kind": "command.result",
+            "data": {
+              "command_id": "request-001",
+              "device_id": "printer-A",
+              "kind": "print",
+              "state": "accepted",
+              "stage": "queued",
+              "job_key": null,
+              "error": null
+            }
+          },
+          {
+            "cursor": "cursor-105",
+            "session_epoch": "session-A",
+            "capabilities_revision": "cap-2",
+            "kind": "capabilities.changed",
+            "data": {
+              "revision": "cap-2"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "command.submit",
+    "request": {
+      "api": 1,
+      "request_id": "request-001",
+      "client_id": "client-1",
+      "session_epoch": "session-A",
+      "op": "command.submit",
+      "params": {
+        "kind": "print",
+        "device_id": "printer-A",
+        "file": {
+          "path": "C:/queue-fixture/part.gcode.3mf",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "plate_index": 1
+        },
+        "task_tag": "queue_001",
+        "source": "ams",
+        "materials": [
+          {
+            "source_filament_id": "9",
+            "slot_id": "ams-1-slot-1",
+            "type": "PETG",
+            "profile_id": "GFG99",
+            "source_color": "#000000",
+            "target_color": "#000000"
+          }
+        ],
+        "options": {
+          "bed_leveling": true,
+          "flow_calibration": false,
+          "timelapse": false
+        },
+        "bed_type": "textured_plate"
+      }
+    },
+    "response": {
+      "api": 1,
+      "request_id": "request-001",
+      "instance_id": "instance-1",
+      "session_epoch": "session-A",
+      "capabilities_revision": "cap-1",
+      "ok": true,
+      "op": "command.submit",
+      "result": {
+        "command_id": "request-001",
+        "device_id": "printer-A",
+        "kind": "print",
+        "state": "accepted",
+        "stage": "queued",
+        "job_key": null,
+        "error": null
+      }
+    }
+  },
+  {
+    "name": "command.submit",
+    "request": {
+      "api": 1,
+      "request_id": "request-001",
+      "client_id": "client-1",
+      "session_epoch": "session-A",
+      "op": "command.submit",
+      "params": {
+        "kind": "pause",
+        "device_id": "printer-A",
+        "expected_job_key": "job-1"
+      }
+    },
+    "response": {
+      "api": 1,
+      "request_id": "request-001",
+      "instance_id": "instance-1",
+      "session_epoch": "session-A",
+      "capabilities_revision": "cap-1",
+      "ok": true,
+      "op": "command.submit",
+      "result": {
+        "command_id": "request-001",
+        "device_id": "printer-A",
+        "kind": "pause",
+        "state": "accepted",
+        "stage": "queued",
+        "job_key": null,
+        "error": null
+      }
+    }
+  },
+  {
+    "name": "command.submit",
+    "request": {
+      "api": 1,
+      "request_id": "request-001",
+      "client_id": "client-1",
+      "session_epoch": "session-A",
+      "op": "command.submit",
+      "params": {
+        "kind": "resume",
+        "device_id": "printer-A",
+        "expected_job_key": "job-1"
+      }
+    },
+    "response": {
+      "api": 1,
+      "request_id": "request-001",
+      "instance_id": "instance-1",
+      "session_epoch": "session-A",
+      "capabilities_revision": "cap-1",
+      "ok": true,
+      "op": "command.submit",
+      "result": {
+        "command_id": "request-001",
+        "device_id": "printer-A",
+        "kind": "resume",
+        "state": "accepted",
+        "stage": "queued",
+        "job_key": null,
+        "error": null
+      }
+    }
+  },
+  {
+    "name": "command.submit",
+    "request": {
+      "api": 1,
+      "request_id": "request-001",
+      "client_id": "client-1",
+      "session_epoch": "session-A",
+      "op": "command.submit",
+      "params": {
+        "kind": "stop",
+        "device_id": "printer-A",
+        "expected_job_key": "job-1"
+      }
+    },
+    "response": {
+      "api": 1,
+      "request_id": "request-001",
+      "instance_id": "instance-1",
+      "session_epoch": "session-A",
+      "capabilities_revision": "cap-1",
+      "ok": true,
+      "op": "command.submit",
+      "result": {
+        "command_id": "request-001",
+        "device_id": "printer-A",
+        "kind": "stop",
+        "state": "accepted",
+        "stage": "queued",
+        "job_key": null,
+        "error": null
+      }
+    }
+  },
+  {
+    "name": "command.submit",
+    "request": {
+      "api": 1,
+      "request_id": "request-001",
+      "client_id": "client-1",
+      "session_epoch": "session-A",
+      "op": "command.submit",
+      "params": {
+        "kind": "skip_objects",
+        "device_id": "printer-A",
+        "expected_job_key": "job-1",
+        "object_ids": [
+          1419
+        ]
+      }
+    },
+    "response": {
+      "api": 1,
+      "request_id": "request-001",
+      "instance_id": "instance-1",
+      "session_epoch": "session-A",
+      "capabilities_revision": "cap-1",
+      "ok": true,
+      "op": "command.submit",
+      "result": {
+        "command_id": "request-001",
+        "device_id": "printer-A",
+        "kind": "skip_objects",
+        "state": "accepted",
+        "stage": "queued",
+        "job_key": null,
+        "error": null
+      }
+    }
+  },
+  {
+    "name": "command.submit",
+    "request": {
+      "api": 1,
+      "request_id": "request-001",
+      "client_id": "client-1",
+      "session_epoch": "session-A",
+      "op": "command.submit",
+      "params": {
+        "kind": "cancel_upload",
+        "device_id": "printer-A",
+        "command_id": "previous-upload"
+      }
+    },
+    "response": {
+      "api": 1,
+      "request_id": "request-001",
+      "instance_id": "instance-1",
+      "session_epoch": "session-A",
+      "capabilities_revision": "cap-1",
+      "ok": true,
+      "op": "command.submit",
+      "result": {
+        "command_id": "request-001",
+        "device_id": "printer-A",
+        "kind": "cancel_upload",
+        "state": "accepted",
+        "stage": "queued",
+        "job_key": null,
+        "error": null
+      }
+    }
+  },
+  {
+    "name": "command.get",
+    "request": {
+      "api": 1,
+      "request_id": "request-001",
+      "client_id": "client-1",
+      "session_epoch": "session-A",
+      "op": "command.get",
+      "params": {
+        "command_id": "request-001"
+      }
+    },
+    "response": {
+      "api": 1,
+      "request_id": "request-001",
+      "instance_id": "instance-1",
+      "session_epoch": "session-A",
+      "capabilities_revision": "cap-1",
+      "ok": true,
+      "op": "command.get",
+      "result": {
+        "command_id": "request-001",
+        "device_id": "printer-A",
+        "kind": "print",
+        "state": "succeeded",
+        "stage": "dispatch_acknowledged",
+        "job_key": "job-1",
+        "error": null
+      }
+    }
+  },
+  {
+    "name": "session_changed",
+    "response": {
+      "api": 1,
+      "request_id": "request-001",
+      "instance_id": "instance-1",
+      "session_epoch": "session-B",
+      "capabilities_revision": "cap-1",
+      "ok": false,
+      "op": "command.submit",
+      "error": {
+        "code": "session_changed",
+        "message": "Refresh capabilities and reconcile before dispatch.",
+        "retryable": false
+      }
+    }
+  }
+]

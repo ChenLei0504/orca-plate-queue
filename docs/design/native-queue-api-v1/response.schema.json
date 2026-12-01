@@ -1,0 +1,1390 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/obn-queue/response-v1.schema.json",
+  "title": "PROPOSED Open Bamboo queue response v1",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "slot": {
+      "type": "object",
+      "properties": {
+        "slot_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "source": {
+          "enum": [
+            "ams",
+            "external"
+          ]
+        },
+        "type": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "color": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "present": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "slot_id",
+        "source",
+        "type",
+        "color",
+        "present"
+      ],
+      "additionalProperties": true
+    },
+    "job": {
+      "type": "object",
+      "properties": {
+        "job_key": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "task_tag": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 80
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "origin": {
+          "enum": [
+            "this_client",
+            "other",
+            "unknown"
+          ]
+        },
+        "state": {
+          "enum": [
+            "preparing",
+            "printing",
+            "paused",
+            "completed",
+            "failed",
+            "cancelled",
+            "unknown"
+          ]
+        },
+        "progress_percent": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "job_key",
+        "task_tag",
+        "origin",
+        "state",
+        "progress_percent"
+      ],
+      "additionalProperties": true
+    },
+    "printer": {
+      "type": "object",
+      "properties": {
+        "device_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "model": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "online": {
+          "type": "boolean"
+        },
+        "connection_generation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "status_age_ms": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "state": {
+          "enum": [
+            "idle",
+            "busy",
+            "offline",
+            "unknown"
+          ]
+        },
+        "job": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/job"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "slots": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/slot"
+          },
+          "maxItems": 128
+        },
+        "commands": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "maxItems": 64,
+          "uniqueItems": true
+        },
+        "print_options": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "maxItems": 64,
+          "uniqueItems": true
+        },
+        "temperature": {
+          "type": "object",
+          "properties": {
+            "nozzle_c": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "bed_c": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "nozzle_c",
+            "bed_c"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "device_id",
+        "name",
+        "model",
+        "online",
+        "connection_generation",
+        "status_age_ms",
+        "state",
+        "job",
+        "slots",
+        "commands",
+        "print_options",
+        "temperature"
+      ],
+      "additionalProperties": true
+    },
+    "command_result": {
+      "type": "object",
+      "properties": {
+        "command_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "device_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "kind": {
+          "enum": [
+            "print",
+            "pause",
+            "resume",
+            "stop",
+            "skip_objects",
+            "cancel_upload"
+          ]
+        },
+        "state": {
+          "enum": [
+            "accepted",
+            "working",
+            "succeeded",
+            "failed",
+            "cancelled",
+            "unknown"
+          ]
+        },
+        "stage": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "job_key": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "message": {
+                  "type": "string",
+                  "maxLength": 1024
+                }
+              },
+              "required": [
+                "code",
+                "message"
+              ],
+              "additionalProperties": true
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "command_id",
+        "device_id",
+        "kind",
+        "state",
+        "stage",
+        "job_key",
+        "error"
+      ],
+      "additionalProperties": true
+    },
+    "event": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "cursor": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "session_epoch": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "capabilities_revision": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "kind": {
+              "const": "printer.status"
+            },
+            "data": {
+              "$ref": "#/$defs/printer"
+            }
+          },
+          "required": [
+            "cursor",
+            "session_epoch",
+            "capabilities_revision",
+            "kind",
+            "data"
+          ],
+          "additionalProperties": true
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cursor": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "session_epoch": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "capabilities_revision": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "kind": {
+              "const": "job.state"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "device_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "connection_generation": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "job": {
+                  "$ref": "#/$defs/job"
+                },
+                "evidence": {
+                  "enum": [
+                    "printer_report",
+                    "reconciled",
+                    "unknown"
+                  ]
+                }
+              },
+              "required": [
+                "device_id",
+                "connection_generation",
+                "job",
+                "evidence"
+              ],
+              "additionalProperties": true
+            }
+          },
+          "required": [
+            "cursor",
+            "session_epoch",
+            "capabilities_revision",
+            "kind",
+            "data"
+          ],
+          "additionalProperties": true
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cursor": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "session_epoch": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "capabilities_revision": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "kind": {
+              "const": "command.result"
+            },
+            "data": {
+              "$ref": "#/$defs/command_result"
+            }
+          },
+          "required": [
+            "cursor",
+            "session_epoch",
+            "capabilities_revision",
+            "kind",
+            "data"
+          ],
+          "additionalProperties": true
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cursor": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "session_epoch": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "capabilities_revision": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "kind": {
+              "const": "session.changed"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "reason": {
+                  "enum": [
+                    "login",
+                    "logout",
+                    "agent_replaced",
+                    "library_restart"
+                  ]
+                }
+              },
+              "required": [
+                "reason"
+              ],
+              "additionalProperties": true
+            }
+          },
+          "required": [
+            "cursor",
+            "session_epoch",
+            "capabilities_revision",
+            "kind",
+            "data"
+          ],
+          "additionalProperties": true
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cursor": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "session_epoch": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "capabilities_revision": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "kind": {
+              "const": "capabilities.changed"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "revision": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "revision"
+              ],
+              "additionalProperties": true
+            }
+          },
+          "required": [
+            "cursor",
+            "session_epoch",
+            "capabilities_revision",
+            "kind",
+            "data"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "api": {
+          "const": 1
+        },
+        "request_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "instance_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "session_epoch": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "capabilities_revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "op": {
+          "const": "capabilities"
+        },
+        "ok": {
+          "const": true
+        },
+        "result": {
+          "type": "object",
+          "properties": {
+            "api_versions": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "operations": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "uniqueItems": true
+            },
+            "command_kinds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "uniqueItems": true
+            },
+            "features": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "uniqueItems": true
+            },
+            "limits": {
+              "type": "object",
+              "properties": {
+                "max_devices_per_client": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 32
+                },
+                "max_clients": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "max_pending_commands": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "max_command_receipts_per_client": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "event_capacity": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "event_retention_seconds": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "poll_min_interval_ms": {
+                  "type": "integer",
+                  "minimum": 100
+                },
+                "max_request_bytes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 65536
+                },
+                "max_response_bytes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2097152
+                }
+              },
+              "required": [
+                "max_devices_per_client",
+                "max_clients",
+                "max_pending_commands",
+                "max_command_receipts_per_client",
+                "event_capacity",
+                "event_retention_seconds",
+                "poll_min_interval_ms",
+                "max_request_bytes",
+                "max_response_bytes"
+              ],
+              "additionalProperties": true
+            },
+            "session_state": {
+              "enum": [
+                "ready",
+                "signed_out",
+                "connecting",
+                "unavailable"
+              ]
+            }
+          },
+          "required": [
+            "api_versions",
+            "operations",
+            "command_kinds",
+            "features",
+            "limits",
+            "session_state"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "api",
+        "request_id",
+        "instance_id",
+        "session_epoch",
+        "capabilities_revision",
+        "op",
+        "ok",
+        "result"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "properties": {
+        "api": {
+          "const": 1
+        },
+        "request_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "instance_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "session_epoch": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "capabilities_revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "op": {
+          "const": "client.open"
+        },
+        "ok": {
+          "const": true
+        },
+        "result": {
+          "type": "object",
+          "properties": {
+            "client_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "lease_seconds": {
+              "type": "integer",
+              "minimum": 30,
+              "maximum": 300
+            }
+          },
+          "required": [
+            "client_id",
+            "lease_seconds"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "api",
+        "request_id",
+        "instance_id",
+        "session_epoch",
+        "capabilities_revision",
+        "op",
+        "ok",
+        "result"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "properties": {
+        "api": {
+          "const": 1
+        },
+        "request_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "instance_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "session_epoch": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "capabilities_revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "op": {
+          "const": "client.close"
+        },
+        "ok": {
+          "const": true
+        },
+        "result": {
+          "type": "object",
+          "properties": {
+            "closed": {
+              "const": true
+            }
+          },
+          "required": [
+            "closed"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "api",
+        "request_id",
+        "instance_id",
+        "session_epoch",
+        "capabilities_revision",
+        "op",
+        "ok",
+        "result"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "properties": {
+        "api": {
+          "const": 1
+        },
+        "request_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "instance_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "session_epoch": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "capabilities_revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "op": {
+          "const": "devices.list"
+        },
+        "ok": {
+          "const": true
+        },
+        "result": {
+          "type": "object",
+          "properties": {
+            "devices": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "device_id": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 256
+                  },
+                  "model": {
+                    "type": "string",
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "device_id",
+                  "name",
+                  "model"
+                ],
+                "additionalProperties": true
+              },
+              "maxItems": 1024
+            }
+          },
+          "required": [
+            "devices"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "api",
+        "request_id",
+        "instance_id",
+        "session_epoch",
+        "capabilities_revision",
+        "op",
+        "ok",
+        "result"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "properties": {
+        "api": {
+          "const": 1
+        },
+        "request_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "instance_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "session_epoch": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "capabilities_revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "op": {
+          "const": "watch.set"
+        },
+        "ok": {
+          "const": true
+        },
+        "result": {
+          "type": "object",
+          "properties": {
+            "device_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "maxItems": 32,
+              "uniqueItems": true
+            },
+            "cursor": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "printers": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/printer"
+              },
+              "maxItems": 32
+            }
+          },
+          "required": [
+            "device_ids",
+            "cursor",
+            "printers"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "api",
+        "request_id",
+        "instance_id",
+        "session_epoch",
+        "capabilities_revision",
+        "op",
+        "ok",
+        "result"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "properties": {
+        "api": {
+          "const": 1
+        },
+        "request_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "instance_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "session_epoch": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "capabilities_revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "op": {
+          "const": "snapshot.get"
+        },
+        "ok": {
+          "const": true
+        },
+        "result": {
+          "type": "object",
+          "properties": {
+            "cursor": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "printers": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/printer"
+              },
+              "maxItems": 32
+            }
+          },
+          "required": [
+            "cursor",
+            "printers"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "api",
+        "request_id",
+        "instance_id",
+        "session_epoch",
+        "capabilities_revision",
+        "op",
+        "ok",
+        "result"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "properties": {
+        "api": {
+          "const": 1
+        },
+        "request_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "instance_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "session_epoch": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "capabilities_revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "op": {
+          "const": "events.poll"
+        },
+        "ok": {
+          "const": true
+        },
+        "result": {
+          "type": "object",
+          "properties": {
+            "next_cursor": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "has_more": {
+              "type": "boolean"
+            },
+            "events": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/event"
+              },
+              "maxItems": 256
+            }
+          },
+          "required": [
+            "next_cursor",
+            "has_more",
+            "events"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "api",
+        "request_id",
+        "instance_id",
+        "session_epoch",
+        "capabilities_revision",
+        "op",
+        "ok",
+        "result"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "properties": {
+        "api": {
+          "const": 1
+        },
+        "request_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "instance_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "session_epoch": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "capabilities_revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "op": {
+          "const": "command.submit"
+        },
+        "ok": {
+          "const": true
+        },
+        "result": {
+          "$ref": "#/$defs/command_result"
+        }
+      },
+      "required": [
+        "api",
+        "request_id",
+        "instance_id",
+        "session_epoch",
+        "capabilities_revision",
+        "op",
+        "ok",
+        "result"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "properties": {
+        "api": {
+          "const": 1
+        },
+        "request_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "instance_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "session_epoch": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "capabilities_revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "op": {
+          "const": "command.get"
+        },
+        "ok": {
+          "const": true
+        },
+        "result": {
+          "$ref": "#/$defs/command_result"
+        }
+      },
+      "required": [
+        "api",
+        "request_id",
+        "instance_id",
+        "session_epoch",
+        "capabilities_revision",
+        "op",
+        "ok",
+        "result"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "properties": {
+        "api": {
+          "const": 1
+        },
+        "request_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "instance_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "session_epoch": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "capabilities_revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "op": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ok": {
+          "const": false
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "message": {
+              "type": "string",
+              "maxLength": 1024
+            },
+            "retryable": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "code",
+            "message",
+            "retryable"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "api",
+        "request_id",
+        "instance_id",
+        "session_epoch",
+        "capabilities_revision",
+        "op",
+        "ok",
+        "error"
+      ],
+      "additionalProperties": true
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 /* Local Orca page bridge. Official browser sign-in only; no credentials or HTTP file uploads in this page. */
-const PAGE_BUILD_ID='20261121.2';
+const PAGE_BUILD_ID='20261201.3';
 const I18n=window.QueueI18n,tr=(key,params)=>I18n.tr(key,params),message=value=>I18n.message(value);
 I18n.initialize(document);
 let latestReply=null,connection={available:false,devices:[]},setup={},swapSettings={},transitions=[];
@@ -44,9 +44,9 @@ function renderComponents(reply){
     return;
   }
   const connected=reply?.connection?.available===true;
-  $('componentSummary').textContent=connected?tr('已复用 Orca 当前连接组件与 Bambu Cloud 登录会话。'):tr('尚未连接。请安装连接适配器；更新 Open Bamboo 后可能需要重新适配。');
-  $('componentSeries').textContent=tr('支持 Windows x64 · 接口 02.03.00 / 02.08.01 / 02.08.04');
-  $('componentNote').textContent=tr('队列只使用 Orca 已加载的桥接。适配器保留现有联网核心并备份入口；不会自动更新或降级 Open Bamboo。');
+  $('componentSummary').textContent=connected?tr('已复用 Orca 当前连接组件与 Bambu Cloud 登录会话。'):tr('尚未连接。请完成 Open Bamboo 联网库更新，重启 Orca 并登录 Bambu Cloud。');
+  $('componentSeries').textContent=tr('支持 Windows x64 · Open Bamboo 标准接口');
+  $('componentNote').textContent=tr('标准接口复用 Orca 已加载的联网库和登录会话，无需额外适配器；已安装的旧桥接仍可使用。');
 }
 function basename(path){return String(path||'').split(/[\\/]/).pop()||''}
 function validColor(value){return /^#[\da-f]{6}([\da-f]{2})?$/i.test(value||'')}
@@ -109,6 +109,7 @@ function machineQueueStatus(q){
   if(q?.phase==='recovery')return [tr('需要核对'),'error'];
   if(q?.phase==='confirm_plate')return [tr('等待换板'),'warning'];
   if(q?.running&&q.phase!=='monitoring')return [q.phase==='sending'?tr('正在发送'):q.phase==='between'?tr('准备换盘'):tr('队列运行中'),''];
+  if(q?.running&&q.phase==='monitoring')return [tr('队列运行中'),''];
   if(q?.active&&!q.running)return [tr('需要核对'),'warning'];
   return q?.pending?[tr('队列待开始'),'muted']:null;
 }
@@ -132,13 +133,17 @@ function renderFleet(reply){
 }
 function materialKey(asset){return JSON.stringify([asset.printer,Number(asset.nozzle),[...(asset.filaments||[])].map(f=>[String(f.id),String(f.type||'').trim().toUpperCase(),String(f.color||'').toUpperCase(),f.profile_id||'',Number(f.nozzle)]).sort((a,b)=>a[0].localeCompare(b[0]))])}
 function materialText(job){const s=job.settings||{},d=connection.devices.find(d=>d.id===s.device_id),mapping=(job.status==='等待'?setup[job.id]?.resolved_mapping:job.last_mapping)||s.mapping||{};if(!(job.filaments||[]).every(f=>mapping[f.id]))return tr('尚未配置耗材');const fallback=job.status==='等待'&&Object.keys(mapping).some(id=>mapping[id]!==s.mapping?.[id]);return (fallback?tr('预计使用备用槽 · '):job.last_mapping&&job.status!=='等待'?tr('本盘发送 · '):'')+(s.source==='external'?tr('外挂'):'AMS')+' · '+job.filaments.map(f=>d?.slots.find(slot=>slot.id===mapping[f.id])?.label||tr('槽位待回报')).join(' / ')+(Object.keys(s.refill||{}).length?tr(' · 已设跨盘续料'):'')}
-function readiness(data,forceSwap=false){const jobs=pendingJobs(data),device=deviceReady(boundDevice(data)),configured=jobs.filter(j=>setup[j.id]?.configured).length,ready=jobs.filter(j=>setup[j.id]?.ready).length;const needSwap=data.plate_mode!=='manual'&&(jobs.length>1||forceSwap),swap=!needSwap||(swapSettings.enabled!==false&&swapSettings.validated&&latestReply?.swap_setup?.ready);return {jobs,device,configured,ready,needSwap,swap}}
+function readiness(data,forceSwap=false){const jobs=pendingJobs(data),device=deviceReady(boundDevice(data)),configured=jobs.filter(j=>setup[j.id]?.configured).length,ready=jobs.filter(j=>setup[j.id]?.ready).length;const needSwap=data.plate_mode!=='manual'&&(jobs.length>1||forceSwap),swap=!needSwap||!swapBlocker();return {jobs,device,configured,ready,needSwap,swap}}
 function swapBlocker(){
+  if(connection.standard_api){
+    if(!(boundDevice()?.supply_modes||[]).includes('none'))return {label:tr('切换手动换板'),reason:tr('当前连接不支持无需自动进料；请保留旧设置或等待接口支持。')};
+    if(!swapSettings.no_auto_feed||!swapSettings.sha256||swapSettings.no_auto_feed_confirmed_sha256!==swapSettings.sha256)return {label:tr('确认换盘文件'),reason:tr('请在换盘设置中选择无需自动进料，并确认文件适用性。')};
+  }
   if(swapSettings.enabled===false)return {label:tr('启用自动换盘'),reason:tr('自动换盘已关闭，请启用后再开始连续任务。')};
   if(!swapSettings.validated)return {label:tr('配置换盘'),reason:tr('请先保存对应喷嘴的换盘文件。')};
   const report=latestReply?.swap_setup;
   if(report?.ready)return null;
-  if(!swapSettings.motion_only&&report?.configured===false)return {materials:true,label:tr('配置换盘耗材'),reason:tr('换盘文件已保存，但换盘任务的耗材尚未配置。')};
+  if(!swapSettings.motion_only&&!swapSettings.no_auto_feed&&report?.configured===false)return {materials:true,label:tr('配置换盘耗材'),reason:tr('换盘文件已保存，但换盘任务的耗材尚未配置。')};
   return {label:tr('检查换盘设置'),reason:message(report?.reason)||tr('换盘文件已保存，设备或耗材尚未就绪，请刷新检查。')};
 }
 function nextStep(data=latestReply?.data){if(!data)return 'device';const r=readiness(data);if(!r.device)return 'device';if(!r.jobs.length)return data.drafts?.length?'materials':'jobs';if(r.configured<r.jobs.length)return 'materials';if(!r.swap)return 'swap';return 'start'}
@@ -175,6 +180,11 @@ function renderConnection(data){
     $('buildHistory').textContent=tr('连接组件：标准接口 v1，只读状态与事件');
     $('buildMaterials').textContent=tr('耗材映射：仅展示 AMS，尚不能发送任务');
     $('bridgeNotice').hidden=false;$('bridgeNotice').textContent=message(connection.reason);
+  }else if(connection.standard_api){
+    $('connectionStatus').textContent=tr('通过 Orca 已登录的 Open Bamboo 标准接口连接。');
+    $('buildHistory').textContent=tr('连接组件：标准指令接口，等待实机验证');
+    $('buildMaterials').textContent=tr('耗材映射：支持连续编号；换盘供料按设备能力配置');
+    if(!reason&&!faultNotice){$('bridgeNotice').hidden=false;$('bridgeNotice').textContent=tr('插件独立跟踪本盘任务；核对完成和设备空闲后，按本机队列设置继续。')}
   }
 }
 function renderTelemetry(device){
@@ -204,12 +214,12 @@ function renderOverview(data){const jobs=data.jobs||[],waiting=pendingJobs(data)
 }
 function jobButton(text,action,job,cls=''){const b=button(text,cls,e=>{e.stopPropagation();if(action==='settings')openSettings(job.id);else perform(action,{id:job.id},b)},text+tr('：')+job.name);return b}
 function renderJobs(data){if(!data)return;
-  const jobs=data.jobs||[],key=JSON.stringify([queueFilter,jobs,setup,transitions,data.active,data.phase,boundDevice(data)?.telemetry?.gcode_state,Object.keys(data.previews||{})]);
+  const jobs=data.jobs||[],key=JSON.stringify([queueFilter,jobs,setup,transitions,data.active,data.phase,boundDevice(data)?.telemetry?.gcode_state,boundDevice(data)?.standard_job_id,boundDevice(data)?.command_kinds,connection.standard_api,connection.read_only,Object.keys(data.previews||{})]);
   if(cardsKey===key){updateCardProgress(data);return}
   if(draggingId)return;
   cardsKey=key;const body=$('jobs'),current=$('currentJob');body.replaceChildren();current.replaceChildren();$('currentTaskPanel').hidden=!data.active;setPill('currentTaskBadge',data.phase==='recovery'?tr('需要核对'):data.active?.kind==='swap'?tr('换盘任务'):boundDevice(data)?.telemetry?.gcode_state==='PAUSE'?tr('打印已暂停'):data.phase==='sending'?tr('正在发送'):tr('打印中'),data.phase==='recovery'?'warning':'');$('pendingTab').setAttribute('aria-selected',String(queueFilter==='pending'));$('historyTab').setAttribute('aria-selected',String(queueFilter==='history'));$('historyHint').hidden=queueFilter!=='history';
   const visible=jobs.filter(j=>j.id!==data.active?.job_id&&(queueFilter==='history'?['已完成','已中止'].includes(j.status):!['已完成','已中止'].includes(j.status)));
-  if(data.active?.kind==='swap'){const item=node('div','current-swap');item.append(icon('swap'),node('strong','',tr('正在执行本机换盘任务')),node('p','small',swapSettings.name||basename(swapSettings.source_path||swapSettings.path)));current.append(item)}
+  if(data.active?.kind==='swap'){const item=node('div','current-swap');item.append(icon('swap'),node('strong','',tr(data.active.local_completion?.state==='settling'?'正在确认换盘完成':data.active.local_monitor?.terminal==='completed'&&data.active.local_monitor?.stage?.startsWith('terminal_')?'已记录换盘完成回报，等待核对':data.active.swap_test_id?'正在试运行一次换盘':'正在执行本机换盘任务')),node('p','small',swapSettings.name||basename(swapSettings.source_path||swapSettings.path)));current.append(item)}
   if(!visible.length){const e=node('div','empty');e.append(icon('stack'),node('strong','',queueFilter==='history'?tr('还没有执行记录'):tr('把下一盘，加入这里')),node('p','',queueFilter==='history'?tr('完成或中止的任务会保留在这里。'):tr('拖入 Orca 导出的单盘 .3mf，或点击上方选择文件。')));body.append(e)}
   const activeJob=jobs.find(j=>j.id===data.active?.job_id);
   [...(activeJob?[activeJob]:[]),...visible].forEach(job=>{
@@ -229,7 +239,7 @@ function renderJobs(data){if(!data)return;
     else if(waiting&&!report.ready){const reason=report.configured?(message(report.reason)||tr('耗材配置已保存，装料后刷新检查。')):!Object.keys(job.settings?.mapping||{}).length?tr('为本盘选择供料方式和耗材槽位。'):message(report.reason)||tr('请检查本盘配置。');info.append(node('div','card-blocker',reason))}
     const actions=node('div','card-actions');
     if(waiting){actions.append(jobButton(report.configured?tr('耗材设置'):tr('配置耗材'),'settings',job,report.configured?'':'primary'),jobButton(tr('再加一份'),'duplicate',job));if(job.object_count>1)actions.append(button(tr('零件预览'),'',e=>{e.stopPropagation();openObjects(job.id,true)},tr('查看本盘零件：')+job.name))}
-    else if(active){const t=boundDevice(data)?.telemetry||{},hasIdentity=!connection.read_only&&!!Object.keys(data.active.identity||{}).length&&data.active.seen_running&&['RUNNING','PAUSE','PREPARE','SLICING'].includes(t.gcode_state),pause=button(t.gcode_state==='PAUSE'?tr('继续打印'):tr('暂停打印'),'',()=>perform(t.gcode_state==='PAUSE'?'resume_print':'pause_print')),skip=button(job.object_count===1?tr('结束本盘，继续'):tr('跳过零件'),'',()=>job.object_count===1?confirmControl('end_current'):openObjects());pause.disabled=!hasIdentity;skip.disabled=!hasIdentity;actions.append(pause,skip);if(job.object_count>1){const end=button(tr('结束本盘，继续'),'',()=>confirmControl('end_current'));end.disabled=!hasIdentity;actions.append(end)}}
+    else if(active){const device=boundDevice(data),t=device?.telemetry||{},standard=!!connection.standard_api,kinds=device?.command_kinds||[],hasIdentity=(!standard||(!!data.active.standard_job_id&&device?.standard_job_id===data.active.standard_job_id&&t.subtask_name===data.active.tag))&&!connection.read_only&&!!Object.keys(data.active.identity||{}).length&&data.active.seen_running&&['RUNNING','PAUSE','PREPARE','SLICING'].includes(t.gcode_state),pause=button(t.gcode_state==='PAUSE'?tr('继续打印'):tr('暂停打印'),'',()=>perform(t.gcode_state==='PAUSE'?'resume_print':'pause_print')),skip=button(job.object_count===1?tr('结束本盘，继续'):tr('跳过零件'),'',()=>job.object_count===1?confirmControl('end_current'):openObjects());pause.disabled=!hasIdentity||(standard&&!kinds.includes(t.gcode_state==='PAUSE'?'resume':'pause'));skip.disabled=!hasIdentity||(standard&&(job.object_count>1||!kinds.includes('stop')));actions.append(pause,skip);if(job.object_count>1){const end=button(tr('结束本盘，继续'),'',()=>confirmControl('end_current'));end.disabled=!hasIdentity||(standard&&!kinds.includes('stop'));actions.append(end)}}
     else actions.append(jobButton(tr('再加一份'),'duplicate',job));
     if(!active&&['等待','已完成','已中止'].includes(job.status)){const remove=jobButton('','remove',job,'icon-button delete-task');remove.title=tr('删除任务');remove.setAttribute('aria-label',tr('删除任务：')+job.name);remove.append(icon('trash'));actions.append(remove)}
     if(waiting||active){const boundary=button(job.pause_after?tr('取消此盘后暂停'):tr('此盘完成后暂停'),job.pause_after?'pause-boundary selected':'pause-boundary',e=>{e.stopPropagation();perform('set_pause_after',{id:job.id,enabled:!job.pause_after})});boundary.setAttribute('aria-pressed',String(!!job.pause_after));boundary.title=tr('当前打印继续；到达此盘后暂停，不换盘、不发送下一盘。');actions.append(boundary);if(job.pause_after)info.append(node('div','card-blocker',tr('暂停点：此盘结束后保留打印板，等待手动继续。')))}
@@ -237,8 +247,12 @@ function renderJobs(data){if(!data)return;
     const transition=transitions.find(s=>s.after_id===job.id);if(transition&&!active&&!job.pause_after&&queueFilter==='pending'){const step=node('div','swap-step');step.append(icon('swap'),document.createTextNode(tr('两盘之间执行换盘')));step.title=tr('独立发送 ')+basename(swapSettings.source_path||swapSettings.path);body.append(step)}
   });updateCardProgress(data);
 }
-function updateCardProgress(data){const a=data.active,t=boundDevice(data)?.telemetry||{};for(const e of document.querySelectorAll('[data-job-progress]')){const matched=a?.job_id===e.dataset.jobProgress&&Object.keys(a.identity||{}).length,n=matched&&typeof t.mc_percent==='number'?Math.max(0,Math.min(100,t.mc_percent)):0;e.firstChild.style.width=n+'%';const label=e.nextElementSibling;if(label)label.textContent=matched?n+tr('% · 第 ')+(t.layer_num??'—')+' / '+(t.total_layer_num??'—')+tr(' 层'):tr('正在发送，等待打印机启动')}}
-function renderSwap(data){const manual=data.plate_mode==='manual',enabled=swapSettings.enabled!==false,valid=!!swapSettings.validated;$('plateHandlingStep').textContent=manual?tr('手动换板并确认'):tr('独立换盘');setPill('swapBadge',manual?tr('手动换板'):!enabled?tr('已关闭'):valid?(swapBlocker()?.label||tr('已配置')):tr('待配置'),manual?'muted':enabled&&valid?'':'muted');$('swapFileName').textContent=manual?tr('每盘结束后更换或清空打印板'):valid?swapSettings.name||basename(swapSettings.source_path||swapSettings.path):tr('未选择本机换盘程序');$('swapFileName').title=manual?'':swapSettings.source_path||swapSettings.path||'';$('swapMeta').textContent=manual?tr('确认新板就位后，继续这台打印机的下一盘。'):(swapSettings.nozzle||.4)+' mm'+(swapSettings.motion_only?tr(' · 仅机械换盘'):tr(' · 独立换盘任务'));$('swapModeSummary').textContent=manual?tr('本机等待人工确认；其他打印机独立运行。'):data.auto_after_swap?tr('程序完成后，自动开始下一盘。'):tr('每次确认新板就位后，再开始下一盘。');$('openSwap').disabled=!!data.running||!!data.active;if(!swapDirty&&$('swapDialog').open)fillSwapDraft()}
+function localTaskMatches(a,d){const m=a?.local_monitor,j=d?.observed_job;return !!(a?.standard_binding&&printerStateFresh(d)&&m?.seen_running&&(m.stage==='printing'||m.stage==='paused'||m.stage?.startsWith('terminal_'))&&m.device_id===d.id&&m.generation&&m.generation===d.connection_generation&&m.job_key&&m.job_key===j?.job_key&&a.tag&&a.tag===j.task_tag&&a.tag===d.telemetry?.subtask_name)}
+function taskProgressMatches(a,d){if(connection.standard_api)return localTaskMatches(a,d)||!!(printerStateFresh(d)&&a?.standard_job_id&&d?.standard_job_id===a.standard_job_id&&d.telemetry?.subtask_name===a.tag&&a.seen_running);return !!Object.keys(a?.identity||{}).length}
+function updateCardProgress(data){const a=data.active,d=boundDevice(data),t=d?.telemetry||{},matchedTask=taskProgressMatches(a,d);for(const e of document.querySelectorAll('[data-job-progress]')){const matched=a?.job_id===e.dataset.jobProgress&&matchedTask,hasProgress=matched&&Number.isFinite(t.mc_percent),n=hasProgress?Math.max(0,Math.min(100,t.mc_percent)):0;e.firstChild.style.width=n+'%';const label=e.nextElementSibling;if(label)label.textContent=matched?(hasProgress?n+tr('% · 第 ')+(t.layer_num??'—')+' / '+(t.total_layer_num??'—')+tr(' 层'):tr('本盘已启动，等待进度回报')):connection.standard_api&&printerStateFresh(d)&&PRINTING_STATES.has(t.gcode_state)?tr('设备正在打印，等待核对本盘身份'):tr('正在发送，等待打印机启动')}
+ if(a?.standard_binding&&a.kind==='model'&&data.phase==='monitoring')setPill('currentTaskBadge',matchedTask?(t.gcode_state==='PAUSE'?tr('打印已暂停'):t.gcode_state==='FINISH'?tr(a.local_completion?.state==='settling'?'正在确认完成':'等待结束确认'):tr('打印中')):tr('等待任务关联'),matchedTask?'':'warning');
+}
+function renderSwap(data){const manual=data.plate_mode==='manual',enabled=swapSettings.enabled!==false,valid=!!swapSettings.validated;$('plateHandlingStep').textContent=manual?tr('手动换板并确认'):tr('独立换盘');setPill('swapBadge',manual?tr('手动换板'):!enabled?tr('已关闭'):valid?(swapBlocker()?.label||tr('已配置')):tr('待配置'),manual?'muted':enabled&&valid?'':'muted');$('swapFileName').textContent=manual?tr('每盘结束后更换或清空打印板'):valid?swapSettings.name||basename(swapSettings.source_path||swapSettings.path):tr('未选择本机换盘程序');$('swapFileName').title=manual?'':swapSettings.source_path||swapSettings.path||'';$('swapMeta').textContent=manual?tr('确认新板就位后，继续这台打印机的下一盘。'):(swapSettings.nozzle||.4)+' mm'+(swapSettings.no_auto_feed?tr(' · 无需自动进料'):swapSettings.motion_only?tr(' · 仅机械换盘'):tr(' · 独立换盘任务'));$('swapModeSummary').textContent=manual?tr('本机等待人工确认；其他打印机独立运行。'):data.auto_after_swap?tr('程序完成后，自动开始下一盘。'):tr('每次确认新板就位后，再开始下一盘。');$('openSwap').disabled=!!data.running||!!data.active;renderSwapTest(data);if(!swapDirty&&$('swapDialog').open)fillSwapDraft()}
 
 function renderRun(data){const a=data.active,d=boundDevice(data),t=d?.telemetry||{},r=readiness(data),step=nextStep(data),phases={paused:tr('队列暂停'),ready:tr('准备发送'),sending:tr('正在发送'),monitoring:a?.kind==='swap'?tr('正在换盘'):tr('打印中'),stopping:tr('正在停止'),between:tr('准备换盘'),confirm_plate:tr('等待新板确认'),completed:tr('队列完成'),recovery:tr('等待核对')};
   const monitorStage=data.connection_gap?'reconnecting':a?.monitor?.stage,checking=!!data.running&&['syncing','verifying_finish','reconnecting'].includes(monitorStage);if(checking)phases[data.phase]=monitorStage==='reconnecting'?tr('正在恢复连接'):monitorStage==='verifying_finish'?tr('正在确认完成'):tr('正在核对状态');
@@ -249,7 +263,12 @@ function renderRun(data){const a=data.active,d=boundDevice(data),t=d?.telemetry|
   else if(!a&&!data.running&&data.phase==='paused')text=step==='device'?tr('先选择一台在线打印机。'):step==='jobs'?tr('加入单盘切片文件，按顺序准备打印。'):step==='materials'?tr('还有 ')+(r.jobs.length-r.configured)+tr(' 盘未配置耗材。'):step==='swap'?swapBlocker()?.reason:r.ready<r.jobs.length?tr('配置已保存。装好耗材后，检查并开始。'):tr('任务已准备好，可以检查并开始。');
   if(!a&&!data.running&&step==='materials'&&data.drafts?.length)text=data.drafts.length+tr(' 个文件待配置，确认后加入队列。');
   if(!a&&!data.running&&printerStateFresh(d)&&PRINTING_STATES.has(t.gcode_state))text=tr('设备正在执行非本队列任务；请等待设备空闲后再开始队列。');
+  if(data.running&&a?.device_fault_wait&&!checking){text=message(data.reason);setPill('phaseBadge',tr('等待设备恢复'),'warning')}
   if(checking)text=message(data.reason)||tr('正在核对本盘状态，后续任务暂不发送。');
+  if(data.running&&a?.standard_binding&&data.reason){text=message(data.reason);if(!a.seen_running)setPill('phaseBadge',tr('等待任务关联'),'warning')}
+  if(data.running&&a?.standard_binding&&!checking&&!a.device_fault_wait&&localTaskMatches(a,d)&&['RUNNING','PAUSE'].includes(t.gcode_state)){text=(name||tr('当前任务'))+' · '+(t.gcode_state==='PAUSE'?tr('打印已暂停'):tr('打印中'))+(Number.isFinite(t.mc_percent)?' · '+t.mc_percent+'%':'');setPill('phaseBadge',t.gcode_state==='PAUSE'?tr('打印已暂停'):tr('打印中'),t.gcode_state==='PAUSE'?'warning':'')}
+  if(a?.local_monitor?.terminal==='completed'&&a.local_monitor.stage?.startsWith('terminal_')&&!a.device_fault_wait&&!data.connection_gap){text=a.standard_observation?.job?.terminal?.correlation==='matched'&&data.reason?message(data.reason):tr('已记录本次任务的启动与完成回报，尚未确认结束执行；不会自动续盘。');setPill('phaseBadge',tr('等待结束确认'),'warning')}
+  if(data.running&&a?.local_completion?.state==='settling'&&!a.device_fault_wait&&!data.connection_gap){text=message(data.reason);setPill('phaseBadge',tr('正在确认完成'),'warning')}
   const currentJob=(data.jobs||[]).find(j=>j.id===a?.job_id);
   if(currentJob?.pause_after)text+=' · '+tr('本盘完成后暂停，不执行换盘');
   if(!a&&!data.running&&data.paused_after_job)text=message(data.reason);
@@ -260,11 +279,13 @@ function renderRun(data){const a=data.active,d=boundDevice(data),t=d?.telemetry|
   if(connection.read_only)text=tr('当前为只读连接，可查看设备状态；打印队列暂不可执行。');
   $('runStatus').textContent=text;$('stopQueue').title=tr('仅停止 ')+(d?.name||tr('当前机器'))+tr('，其他机器继续运行');$('startQueue').hidden=!!a||!!data.running||data.phase==='confirm_plate';$('startQueue').disabled=busy;$('preflight').disabled=busy||!r.jobs.length;$('startQueue').replaceChildren(document.createTextNode({device:tr('选择打印机'),jobs:tr('加入任务'),materials:tr('配置耗材'),swap:swapBlocker()?.label||tr('配置换盘'),start:tr('检查并开始')}[step]||tr('检查并开始')),icon('arrow'));
   $('swapContinue').hidden=data.plate_mode==='manual'||!!a||!!data.running||!data.dirty_plate||!r.jobs.length||data.phase==='confirm_plate';$('swapContinue').disabled=busy;$('confirmPlate').hidden=data.phase!=='confirm_plate';$('stopQueue').hidden=!data.running&&!a;$('resumeMonitor').disabled=!a||!!data.running;$('reconcile').disabled=!!data.running||!a;
+  $('stopQueue').disabled=busy||(!!connection.standard_api&&(!a?.standard_job_id||d?.standard_job_id!==a.standard_job_id||t.subtask_name!==a.tag||!(d?.command_kinds||[]).includes('stop')));
   if(connection.read_only){for(const id of ['startQueue','swapContinue','confirmPlate','stopQueue','resumeMonitor','reconcile','preflight'])$(id).disabled=true}
   $('recoveryPanel').hidden=!a||!!data.running;if(data.phase==='recovery')$('recoveryPanel').open=true;let review=$('reviewCurrent');if(!review){review=button(tr('核对并恢复'),'primary',()=>scrollToPanel('recoveryPanel').open=true);review.id='reviewCurrent';$('startQueue').parentElement.append(review)}review.textContent=tr('核对并恢复');review.hidden=!a||!!data.running;
-  const complete=!!a&&!data.running&&a.kind==='model'&&t.gcode_state==='FINISH'&&t.mc_percent>=100;
+  const complete=!connection.standard_api&&!!a&&!data.running&&a.kind==='model'&&t.gcode_state==='FINISH'&&t.mc_percent>=100;
   $('completeContinue').hidden=!complete;$('completeContinue').disabled=busy||!deviceReady(d)||(d?.state_age_ms??d?.age_ms??Infinity)>15000||t.subtask_name!==a?.tag;
   if(complete)$('resumeMonitor').disabled=true;
+  renderSwapFinish(data);
   syncCompletedReview();
 }
 function applyState(reply){if(!reply.data)return;acceptLanguage(reply);if(viewQueueId!==null&&reply.queue_id!==undefined&&reply.queue_id!==viewQueueId){for(const d of document.querySelectorAll('dialog[open]'))d.close();editing=null;selected=null;cardsKey='';draggingId=null;noticedImports.clear();startEpoch++}viewQueueId=reply.queue_id??reply.data.device_id;latestReply=reply;connection=reply.connection||{available:false,devices:[]};setup=reply.setup||{};swapSettings=reply.swap_settings||{};transitions=reply.swap_plan||[];renderConnection(reply.data);renderOverview(reply.data);renderSwap(reply.data);renderJobs(reply.data);renderRun(reply.data);renderFleet(reply);if(document.activeElement!==$('auto'))$('auto').checked=!!reply.data.auto_export;$('events').textContent=[...(reply.messages||[])].reverse().map(message).join('\n')||tr('暂无运行记录。');renderImports(reply.data);syncObjectsDialog(reply.data)}
@@ -319,10 +340,56 @@ $('savePrintSettings').onclick=async()=>{if(!editing)return;const draft=editing,
 $('cancelImport').onclick=async()=>{const draft=editing;if(!draft?.importing)return;const b=$('cancelImport');b.disabled=true;try{await checkedSend('discard_import',{id:draft.id});if(editing===draft){$('settingsDialog').close();openNextImport()}}catch(e){$('settingsError').textContent=message(e.message)}finally{b.disabled=false}};
 $('materialSource').onchange=()=>{if(editing){editing.settings.source=$('materialSource').value;editing.settings.mapping={};editing.settings.refill={};editing.settings.external_ready=false;$('externalReady').checked=false;renderMappings()}};
 $('settingsDialog').addEventListener('close',()=>{editing=null});
-function fillSwapDraft(){$('plateMode').value=latestReply?.data.plate_mode||'automatic';$('swapPath').value=swapSettings.source_path||swapSettings.path||'';$('swapNozzle').value=String(swapSettings.nozzle||.4);$('swapEnabled').checked=swapSettings.enabled!==false;$('swapAuto').checked=!!latestReply?.data.auto_after_swap;renderSwapDraftStatus()}
-function renderSwapDraftStatus(){const supported=SWAP_MODELS.has(boundDevice()?.model);$('plateMode').querySelector('option[value=automatic]').disabled=!supported;if(!supported)$('plateMode').value='manual';const manual=$('plateMode').value==='manual';$('swapFileFields').hidden=manual;$('swapEnabled').closest('label').hidden=manual;$('swapAuto').closest('label').hidden=manual;$('defaultSwap').disabled=boundDevice()?.model!=='N2S';$('swapStatus').textContent=swapSettings.validated?tr('已保存并校验：')+(swapSettings.name||basename(swapSettings.path))+(swapSettings.motion_only?tr('\n仅机械换盘，无需单独装 PLA。'):tr('\n换盘文件使用独立耗材设置。')):tr('请选择文件并保存校验。');if(swapSettings.validated&&swapBlocker())$('swapStatus').textContent+='\n'+swapBlocker().reason;if(swapDirty)$('swapStatus').textContent=tr('当前修改尚未保存，保存时将重新校验。')+'\n'+$('swapStatus').textContent;$('swapPrintSettings').hidden=!!swapSettings.motion_only||!swapSettings.validated}
+let swapFinishContext=null,swapFinishSending=false;
+function swapFinishEligible(data){const a=data?.active,m=a?.local_monitor;return !!a?.request_id&&a.kind==='swap'&&!!a.swap_test_id&&m?.terminal==='completed'&&!!m.seen_running&&m.stage?.startsWith('terminal_')}
+function renderSwapFinish(data){
+  const d=boundDevice(data),available=swapFinishEligible(data);
+  $('reviewSwapTest').hidden=!available;
+  $('reviewSwapTest').disabled=busy||swapFinishSending||!deviceReady(d)||(d?.state_age_ms??d?.age_ms??Infinity)>15000||!['IDLE','FINISH','FAILED'].includes(d?.telemetry?.gcode_state)||(connection.standard_api&&d?.standard_state!=='idle');
+  if(swapFinishContext&&(!available||data.device_id!==swapFinishContext.device_id||data.active.request_id!==swapFinishContext.attempt_id))$('swapFinishDialog').close();
+  $('confirmSwapFinish').disabled=!swapFinishContext||!$('swapFinishReady').checked||$('reviewSwapTest').disabled;
+}
+$('reviewSwapTest').onclick=()=>{if($('reviewSwapTest').disabled)return;const a=latestReply.data.active;swapFinishContext={device_id:latestReply.data.device_id,attempt_id:a.request_id};$('swapFinishReady').checked=false;$('swapFinishError').textContent='';$('swapFinishSummary').textContent=(boundDevice()?.name||'')+' · '+(swapSettings.name||basename(swapSettings.path||''));showDialog($('swapFinishDialog'));renderSwapFinish(latestReply.data)};
+$('swapFinishReady').onchange=()=>renderSwapFinish(latestReply.data);
+for(const id of ['closeSwapFinish','cancelSwapFinish'])$(id).onclick=()=>$('swapFinishDialog').close();
+$('swapFinishDialog').addEventListener('close',()=>{swapFinishContext=null;$('swapFinishReady').checked=false;$('confirmSwapFinish').disabled=true});
+$('confirmSwapFinish').onclick=async()=>{const ctx=swapFinishContext;if(!ctx||$('confirmSwapFinish').disabled||swapFinishSending)return;swapFinishSending=true;renderSwapFinish(latestReply.data);try{await checkedSend('finish_swap_test',{...ctx,confirmed:true});if(swapFinishContext===ctx)$('swapFinishDialog').close()}catch(e){if(swapFinishContext===ctx)$('swapFinishError').textContent=message(e.message)}finally{swapFinishSending=false;renderSwapFinish(latestReply.data)}};
+let swapTestContext=null,swapTestPassed=false,swapTestSending=false,swapTestEpoch=0;
+function renderSwapTest(data){
+  const d=boundDevice(data),available=d?.model==='N2S'&&!data.running&&!data.active&&swapSettings.validated&&!!swapSettings.sha256&&!connection.read_only&&connection.can_submit&&deviceReady(d);
+  $('openSwapTest').hidden=d?.model!=='N2S';$('openSwapTest').disabled=!available||swapTestSending;
+  if($('swapTestDialog').open&&swapTestContext&&(swapTestContext.device_id!==data.device_id||swapTestContext.sha256!==swapSettings.sha256||data.running||data.active))$('swapTestDialog').close();
+}
+function updateSwapTestButton(){$('confirmSwapTest').disabled=!swapTestContext||!swapTestPassed||!$('swapTestReady').checked||swapTestSending}
+async function checkSwapTest(){
+  if(!swapTestContext||swapTestSending)return;
+  const context=swapTestContext,epoch=++swapTestEpoch;swapTestPassed=false;updateSwapTestButton();$('swapTestError').textContent='';
+  try{await checkedSend('preflight',{swap_test:true,...context});if(epoch===swapTestEpoch&&swapTestContext===context&&$('swapTestDialog').open)swapTestPassed=true}
+  catch(e){if(epoch===swapTestEpoch)$('swapTestError').textContent=message(e.message)}
+  finally{updateSwapTestButton()}
+}
+function openSwapTest(){
+  if($('openSwapTest').disabled)return;
+  swapTestContext={device_id:latestReply.data.device_id,sha256:swapSettings.sha256,test_id:'swaptest_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2)};
+  swapTestPassed=false;$('swapTestReady').checked=false;$('swapTestSummary').textContent=(boundDevice()?.name||'A1')+' · '+swapSettings.name+' · '+(swapSettings.nozzle||.4)+' mm';
+  showDialog($('swapTestDialog'));checkSwapTest();
+}
+$('openSwapTest').onclick=openSwapTest;
+for(const id of ['closeSwapTest','cancelSwapTest'])$(id).onclick=()=>$('swapTestDialog').close();
+$('swapTestDialog').addEventListener('close',()=>{swapTestContext=null;swapTestPassed=false;swapTestEpoch++;updateSwapTestButton()});
+$('swapTestReady').onchange=updateSwapTestButton;$('recheckSwapTest').onclick=checkSwapTest;
+$('confirmSwapTest').onclick=async()=>{
+  if($('confirmSwapTest').disabled)return;
+  const context=swapTestContext;swapTestSending=true;updateSwapTestButton();
+  try{await checkedSend('run_swap_test',{...context,confirmed:true});$('swapTestDialog').close()}
+  catch(e){if(swapTestContext===context){$('swapTestError').textContent=message(e.message);swapTestPassed=false}}
+  finally{swapTestSending=false;updateSwapTestButton();if(latestReply)renderSwapTest(latestReply.data)}
+};
+
+function fillSwapDraft(){$('plateMode').value=latestReply?.data.plate_mode||'automatic';$('swapPath').value=swapSettings.source_path||swapSettings.path||'';$('swapNozzle').value=String(swapSettings.nozzle||.4);$('swapEnabled').checked=swapSettings.enabled!==false;$('swapAuto').checked=!!latestReply?.data.auto_after_swap;$('swapNoFeed').checked=!!swapSettings.no_auto_feed;$('swapFileConfirmed').checked=!!swapSettings.no_auto_feed&&!!swapSettings.sha256&&swapSettings.no_auto_feed_confirmed_sha256===swapSettings.sha256;renderSwapDraftStatus()}
+function renderSwapDraftStatus(){const supported=SWAP_MODELS.has(boundDevice()?.model);$('plateMode').querySelector('option[value=automatic]').disabled=!supported;if(!supported)$('plateMode').value='manual';const manual=$('plateMode').value==='manual';$('swapFileFields').hidden=manual;$('swapEnabled').closest('label').hidden=manual;$('swapAuto').closest('label').hidden=manual;const noFeed=$('swapNoFeed').checked,noneAvailable=!!connection.standard_api&&(boundDevice()?.supply_modes||[]).includes('none');$('swapNoFeedGroup').hidden=manual||(!connection.standard_api&&!swapSettings.no_auto_feed);$('swapFileConfirmLabel').hidden=!noFeed;$('swapNoFeedAvailability').textContent=noneAvailable?tr('保存时绑定当前文件；更换文件后需重新确认。'):tr('当前连接不支持无需自动进料；请保留旧设置或等待接口支持。');$('defaultSwap').disabled=boundDevice()?.model!=='N2S'||noFeed;$('swapStatus').textContent=swapSettings.validated?tr('已保存并校验：')+(swapSettings.name||basename(swapSettings.path))+(swapSettings.no_auto_feed?tr('\n已确认文件适用性；无需自动进料，不验证 G-code 动作。'):swapSettings.motion_only?tr('\n仅机械换盘，无需单独装 PLA。'):tr('\n换盘文件使用独立耗材设置。')):tr('请选择文件并保存校验。');if(swapSettings.validated&&swapBlocker())$('swapStatus').textContent+='\n'+swapBlocker().reason;if(swapDirty)$('swapStatus').textContent=tr('当前修改尚未保存，保存时将重新校验。')+'\n'+$('swapStatus').textContent;$('swapPrintSettings').hidden=!!swapSettings.motion_only||!!swapSettings.no_auto_feed||noFeed||!swapSettings.validated}
 function openSwap(){const data=latestReply?.data;if(data?.running||data?.active){feedback(tr('执行中不能更改换盘设置。'),true);return}swapDirty=false;fillSwapDraft();$('swapError').textContent='';showDialog($('swapDialog'))}
-async function saveSwap(useDefault=false){const b=useDefault?$('defaultSwap'):$('saveSwap');b.disabled=true;$('swapError').textContent='';try{await checkedSend(useDefault?'default_swap':'save_swap',{plate_mode:useDefault?'automatic':$('plateMode').value,path:$('swapPath').value,nozzle:Number($('swapNozzle').value),enabled:$('swapEnabled').checked,automatic:$('swapAuto').checked});swapDirty=false;fillSwapDraft();if(!useDefault&&(latestReply?.data.plate_mode==='manual'||!swapBlocker()))$('swapDialog').close()}catch(e){$('swapError').textContent=message(e.message)}finally{b.disabled=false}}
+async function saveSwap(useDefault=false){const b=useDefault?$('defaultSwap'):$('saveSwap');b.disabled=true;$('swapError').textContent='';try{if($('plateMode').value==='automatic'&&$('swapNoFeed').checked&&!$('swapFileConfirmed').checked)throw new Error(tr('请确认所选换盘文件适合当前打印机及换盘机构。'));await checkedSend(useDefault?'default_swap':'save_swap',{plate_mode:useDefault?'automatic':$('plateMode').value,path:$('swapPath').value,nozzle:Number($('swapNozzle').value),enabled:$('swapEnabled').checked,automatic:$('swapAuto').checked,no_auto_feed:$('swapNoFeed').checked,file_suitability_confirmed:$('swapFileConfirmed').checked});swapDirty=false;fillSwapDraft();if(!useDefault&&(latestReply?.data.plate_mode==='manual'||!swapBlocker()))$('swapDialog').close()}catch(e){$('swapError').textContent=message(e.message)}finally{b.disabled=false}}
 function startChecks(data){
   const r=readiness(data,startOperation==='swap_first'),d=boundDevice(data),fresh=deviceReady(d),state=d?.telemetry?.gcode_state,stateFresh=(d?.state_age_ms??d?.age_ms??Infinity)<=15000,idle=fresh&&stateFresh&&READY_STATES.has(state),fault=deviceFaultText(d);
   let idleReason='';
@@ -483,7 +550,7 @@ for(const [id,dialog] of [['closeSettings','settingsDialog'],['closeSwap','swapD
 $('pendingTab').onclick=()=>{queueFilter='pending';renderJobs(latestReply?.data||{jobs:[]})};$('historyTab').onclick=()=>{queueFilter='history';renderJobs(latestReply?.data||{jobs:[]})};
 $('configureImports').onclick=openNextImport;
 $('openHelp').onclick=()=>showDialog($('helpDialog'));$('openSwap').onclick=openSwap;$('saveSwap').onclick=()=>saveSwap();$('defaultSwap').onclick=()=>saveSwap(true);
-$('swapPrintSettings').onclick=()=>openSettings('__swap__');for(const id of ['swapPath','swapNozzle','swapEnabled','swapAuto','plateMode'])$(id).oninput=()=>{swapDirty=true;renderSwapDraftStatus()};
+$('swapPrintSettings').onclick=()=>openSettings('__swap__');for(const id of ['swapPath','swapNozzle','swapEnabled','swapAuto','plateMode','swapNoFeed','swapFileConfirmed'])$(id).oninput=()=>{swapDirty=true;if(['swapPath','swapNozzle','swapNoFeed'].includes(id))$('swapFileConfirmed').checked=false;renderSwapDraftStatus()};
 $('add').onclick=async()=>{if(!boundDevice())return focusDevice();if(!busy)await perform('add',{path:$('path').value,copies:1},$('add'))};
 $('retryInitialize').onclick=()=>perform('retry_initialize',{},$('retryInitialize'));
 $('auto').onchange=()=>perform('auto',{enabled:$('auto').checked});$('refresh').onclick=()=>perform('refresh',{},$('refresh'));
