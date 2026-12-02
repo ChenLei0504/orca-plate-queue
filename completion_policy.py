@@ -36,7 +36,8 @@ def has_verified_terminal(job, device, tag, active=None):
     ended_to_idle=(status=='IDLE' and not device.get('standard_job_id')
         and monitor.get('seen_running') and monitor.get('terminal')==state
         and monitor.get('stage')=='terminal_observed' and key and key==monitor.get('job_key'))
-    return bool(ended_to_idle or (live and status in ('FINISH','FAILED')))
+    expected_status = 'FINISH' if state == 'completed' else 'FAILED'
+    return bool(ended_to_idle or (live and status == expected_status))
 
 
 def has_queue_owned_completion(active, device, observation, receipt, job, started_context):

@@ -1,34 +1,21 @@
-# Orca Plate Queue v0.7.18
+# Orca Plate Queue v0.7.20
 
-正式版 · 构建 20261201.3 / Stable release · build 20261201.3
+构建 20261202.2 / Build 20261202.2
 
 ## 中文
 
-基于 0.7.18a12 整理。用户已实机确认 A1 可以完成“打印 → 自动换盘 → 下一盘打印”。保留该版本的任务判断与编排逻辑。
+- 同一任务的标准接口回执与最新设备状态结论冲突时，暂停队列并提示核对。本盘失败时不会按成功结果换盘或续打。
+- 停止指令等待设备确认，超过 90 秒仍未确认时转入人工核对。状态栏会继续显示停止确认，直到收到结果或超时。
+- 重连成功以回执查询后的设备复查为准。设备状态仍过期时保持重连等待，避免重复记录恢复和断线。
+- 连接确认恢复后重新开启 45 秒的打印完成核对窗口，给延迟回报留出时间。
 
-- 通过 Open Bamboo 标准接口发送任务，复用 Orca 已加载的联网库和 Bambu Cloud 会话，无需额外队列连接适配器，保留 Handy 使用方式。
-- 修复打印完成后卡在“等待结束确认”、没有换盘的问题；协调原生完成回报与插件自己的本盘运行记录，阻止上一盘的完成回报提前结束新任务。
-- 修复连接编号格式不一致、短换盘任务在两次轮询之间启动并结束的识别问题。
-- 保留原切片耗材编号，支持稀疏编号映射至 AMS / AMS Lite；未使用的尾项由原生接口省略。
-- 支持本盘或指定盘完成后暂停；多台打印机各自排队，P1S 仍需手动换板确认。
-- 安装包不包含联网 DLL、安装器、账号、队列数据或换盘 3MF。
-
-安装：Windows x64；先安装并启用 Open Bamboo 0.2.66 或更新版，完成其联网库更新。待当前队列结束后安装本次 WHL，完整重启 Orca，确认页面显示 0.7.18 / 20261201.3。实际功能按已加载库的能力开放，旧只读接口不会执行打印。
-
-旧桥接仍可兼容；已有任务和配置保持原存储格式。重启后如有未核对任务，请核对后恢复，勿重复加入已发送任务。电脑和 Orca 必须持续运行。换盘 3MF 由用户提供并确认适合自己的机器与机构。
-
-验证范围：A1 打印、自动换盘和后续打印由用户确认；这不代表全部机型、固件、换盘机构或长时间无人值守运行均已验证。macOS/Linux 尚未支持。零件跳过与控制按钮仍取决于联网库实际能力。
+Windows x64，Open Bamboo 0.2.66 或更新版本，具体功能由已加载库的能力决定。队列数据沿用原格式。请等待当前队列结束后安装 WHL，重启 Orca 并确认版本号。
 
 ## English
 
-Promotes the user-tested 0.7.18a12 behavior to a stable release. The user confirmed the A1 print → plate change → next print sequence.
+- Pause for review when the standard API receipt and the latest printer report disagree on the outcome of the same job. A failed print cannot trigger the successful completion and plate-change path.
+- Wait up to 90 seconds for stop confirmation before requesting review. Keep the stop status visible while confirmation is pending.
+- Confirm reconnection with the printer snapshot read after the receipt query. Stale status keeps the queue in reconnection and avoids duplicate recovery and disconnect entries.
+- Restart the 45-second completion verification window after confirmed reconnection so delayed printer reports have time to arrive.
 
-- Submit through the Open Bamboo standard API using Orca's loaded library and Bambu Cloud session; no extra queue adapter is needed for this path. Handy remains usable.
-- Fix completed prints stuck waiting for confirmation. Coordinate native receipts with the queue's own job history, preventing a previous plate's completion from finishing a new job.
-- Normalize connection-generation identifiers and handle short plate-change jobs that start and finish between polls.
-- Preserve original filament IDs for sparse AMS / AMS Lite mappings. The native API omits trailing unused entries.
-- Retain independent printer queues and pause-after-plate controls. P1S requires a manual plate change and confirmation.
-
-Windows x64 only. Enable Open Bamboo 0.2.66 or later and finish its library update. After running queues finish, install the attached WHL, restart Orca and verify 0.7.18 / 20261201.3. Features are gated by the loaded library's capabilities. Existing legacy bridges remain supported; queue storage is unchanged. Reconcile unfinished tasks after restart without resending them.
-
-No networking binaries, installer, credentials, queue data or plate-change 3MF are bundled. Keep the computer and Orca running. Users supply a 3MF suitable for their printer and mechanism. The reported A1 test does not establish compatibility with every printer, firmware or mechanism, or unattended endurance. macOS/Linux are not supported; object skipping and controls depend on library capabilities.
+Windows x64 with Open Bamboo 0.2.66 or later. Features depend on the loaded library. The queue storage format is unchanged. Wait for active queues to finish before installing the WHL, then restart Orca and verify the version.

@@ -25,6 +25,7 @@ class QueueService:
     IDLE = {'IDLE', 'FINISH', 'FAILED'}
     STANDARD_START_TIMEOUT = 600
     STANDARD_FINISH_TIMEOUT = 45
+    STOP_CONFIRM_TIMEOUT = 90
     LOCAL_FINISH_SETTLE_SECONDS = 5
 
     def __init__(self, storage, connection, inspect_model, inspect_swap, default_swap, start_worker=True, clock=time.time, asset_storage=None, asset_owner=None):
@@ -391,7 +392,7 @@ class QueueService:
                             a.pop('standard_wait_since',None)
                         self.commit(reattach)
                 self.commit(lambda: self.data.update(running=True, phase='monitoring'))
-                self._tick_standard(connection, d, a)
+                self._tick_standard(a)
                 return
             result=reduce_task(a,d,self.clock())
             if result['decision'] in ('conflict','ambiguous'):
@@ -803,11 +804,11 @@ class QueueService:
             if active.get('local_completion') is None or self.data['reason']!=message:
                 def waiting():
                     active['local_completion']=dict(state='settling',source='queue_device_history')
-                    self.data.update(phase='monitoring',reason=message)
+                    self.data.update(phase='stopping' if active.get('stop_intent') else 'monitoring', reason=message)
                 self.commit(waiting)
         return True
 
-    def _tick_standard(self, connection, device, active):
+    def _tick_standard(self, active):
         observation=self._track_local_standard(active)
         # Only query the persisted key. Never reconstruct an identity from
         # a title, progress, cloud acknowledgement or a stage-2 job_key.
@@ -816,6 +817,7 @@ class QueueService:
         except Exception as exc:
             self._reset_local_completion(active)
             if getattr(exc, 'retryable', False):
+                self._hold_if_stop_unconfirmed(active)
                 return
             self._hold('正式接口任务回执尚待核对；不会自动重发或换盘。' + str(exc))
             return
@@ -843,6 +845,7 @@ class QueueService:
             self._reset_local_completion(active)
             self._wait_for_connection()
             return
+        self._connection_restored(active)
         state = device['telemetry'].get('gcode_state')
         live = (device.get('standard_job_id') == job['job_id']
                 and device['telemetry'].get('subtask_name') == active['tag'])
@@ -855,6 +858,8 @@ class QueueService:
         detail = '正式接口已接收任务，等待打印机关联回报；发送成功不代表打印完成。'
         if (live or local_live) and state in ('RUNNING','PAUSE'):
             detail = '当前打印已暂停，可在本页或 Handy 继续打印。' if state=='PAUSE' else ''
+        if active.get('stop_intent'):
+            detail = '等待当前任务停止确认。'
         if waiting_fault:
             detail = '设备告警，持续监控本盘；等待告警清除后再核对任务，不发送后续任务。'
         def record():
@@ -881,8 +886,17 @@ class QueueService:
             self.commit(record)
         if receipt['state'] in ('failed','cancelled') and receipt['dispatch']=='not_sent':
             self._hold('正式接口确认任务未发送，请核对后处理；不会自动重试。');return
+        if (live and proof.get('source') == 'printer_report'
+                and proof.get('correlation') == 'matched' and proof.get('state') == job['state']
+                and proof.get('connection_generation') == device.get('connection_generation')
+                and ((job['state'] == 'completed' and state == 'FAILED')
+                     or (job['state'] in ('failed', 'cancelled') and state == 'FINISH'))):
+            self._hold('本盘任务回执与打印机结果冲突，请核对本盘。队列已暂停。')
+            return
         if waiting_fault:
             self._reset_local_completion(active)
+            if self._hold_if_stop_unconfirmed(active):
+                return
             if active['kind'] == 'swap' or job['state'] in ('failed','cancelled'):
                 self._hold('任务未完成且设备仍有告警，请处理后人工核对；不会自动换盘。')
             elif self.data['reason'] != detail:
@@ -892,6 +906,10 @@ class QueueService:
             self.commit(lambda:active.update(completion_decision=dict(source='native_correlated',policy='native_terminal_v1')))
             self._finish(stopped=job['state'] != 'completed');return
         if self._try_local_completion(active,device,observation,receipt,job):
+            return
+        if active.get('stop_intent'):
+            if not self._hold_if_stop_unconfirmed(active) and self.data['reason'] != detail:
+                self.commit(lambda: self.data.update(reason=detail))
             return
         if (live and state in self.ACTIVE) or local_live:
             return
@@ -929,6 +947,13 @@ class QueueService:
         elif self.data['reason'] != message:
             self.commit(lambda: self.data.update(reason=message))
 
+    def _hold_if_stop_unconfirmed(self, active):
+        if (not active.get('stop_intent')
+                or self.clock() - active.get('stop_since', active['created']) < self.STOP_CONFIRM_TIMEOUT):
+            return False
+        self._hold('尚未确认当前任务停止，请在 Handy 核对；不会自动换盘。')
+        return True
+
     def _wait_for_connection(self):
         # Keep the accepted attempt and its evidence. A network timeout alone is
         # not a reason to abandon monitoring or to send another print command.
@@ -947,6 +972,31 @@ class QueueService:
             self.data['reason'] = '连接暂时中断，正在持续重连；恢复后核对原任务，后续任务暂不发送。'
             self._note(self.data['reason'])
         self.commit(change)
+
+    def _connection_restored(self, active):
+        had_gap = self.data.get('connection_gap') is not None
+        monitor = (active.get('monitor') or {}) if active else {}
+        standard = bool(active and active.get('standard_binding'))
+        clear_standard_marker = standard and monitor.get('stage') == 'reconnecting'
+        if not had_gap and not clear_standard_marker:
+            return
+
+        def restored():
+            if had_gap:
+                self.data.pop('connection_gap', None)
+                for key in ('sync_since', 'idle_since', 'connection_gap_since'):
+                    monitor.pop(key, None)
+                if standard:
+                    # Time without a connection is not time spent checking a finish.
+                    active.pop('standard_wait_since', None)
+                self.data['reason'] = ''
+                self._note('连接状态已恢复，正在核对原任务与打印板状态。')
+            if clear_standard_marker:
+                # The standard API does not run the legacy monitor reducer.
+                monitor.pop('stage', None)
+                monitor.pop('connection_gap_since', None)
+
+        self.commit(restored)
 
     def tick(self, connection=None):
         with self.lock:
@@ -967,21 +1017,10 @@ class QueueService:
             if d.get('state_age_ms', 1e9) > 15000:
                 self._wait_for_connection()
                 return
-            if self.data.get('connection_gap') is not None:
-                def restored():
-                    self.data.pop('connection_gap', None)
-                    if a:
-                        monitor = a.get('monitor') or {}
-                        # Give identity/finish verification its full observation
-                        # window after reconnection, retaining all task evidence.
-                        for key in ('sync_since', 'idle_since', 'connection_gap_since'):
-                            monitor.pop(key, None)
-                    self.data['reason'] = ''
-                    self._note('连接状态已恢复，正在核对原任务与打印板状态。')
-                self.commit(restored)
             if a and a.get('standard_binding'):
-                self._tick_standard(connection, d, a)
+                self._tick_standard(a)
                 return
+            self._connection_restored(a)
             t = d['telemetry']
             fault = self._fault_reason(t)
             # Model alerts block scheduling, not observation. In particular,
@@ -1039,8 +1078,8 @@ class QueueService:
                 self._finish(stopped=result['decision']=='failed');return
             if receipt and receipt.get('status')=='failed' and not result['observed_running']:
                 self._hold('上传或云端发送失败，是否已启动尚待核对；不会自动重发。');return
-            if a.get('stop_intent') and self.clock()-a.get('stop_since',a['created'])>90:
-                self._hold('尚未确认当前任务停止，请在 Handy 核对；不会自动换盘。');return
+            if self._hold_if_stop_unconfirmed(a):
+                return
             identity=self._identity(d,a) if result['observed_running'] else None
             if status in self.ACTIVE and identity and result['monitor']['stage']!='syncing' and d.get('state_age_ms',1e9)<=15000:
                 if a.get('stop_intent') and not a.get('control_id'):

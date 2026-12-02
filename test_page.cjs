@@ -574,6 +574,25 @@ function localPrintingFixture(){const s=fixture(),d=s.connection.devices[0];s.co
 test('matched local printing shows progress without enabling native control',async()=>{
  const t=launch(localPrintingFixture());try{assert.match(t.el('currentJob').textContent,/72%/);assert.doesNotMatch(t.el('currentJob').textContent,/等待打印机启动/);assert.equal(t.el('phaseBadge').textContent,'打印中');assert.match(t.el('runStatus').textContent,/72%/);assert.doesNotMatch(t.el('fleetQueues').textContent,/队列待开始/);assert.match(t.el('fleetQueues').textContent,/队列运行中/);assert.equal(t.el('stopQueue').disabled,true);const b=[...t.el('currentJob').querySelectorAll('button')].find(x=>x.textContent==='暂停打印');assert.equal(b.disabled,true);await chooseLanguage(t,'en');assert.match(t.el('currentJob').textContent,/72%/);assert.equal(t.requests.some(r=>['start','stop_queue','confirm_plate'].includes(r.action)),false)}finally{t.close()}
 });
+test('stop wait and terminal conflict keep their own status while a job is tracked',async()=>{
+ const s=localPrintingFixture();
+ s.data.phase='stopping';
+ s.data.reason='等待当前任务停止确认。';
+ const t=launch(s);
+ try{
+  assert.equal(t.el('phaseBadge').textContent,'正在停止');
+  assert.match(t.el('runStatus').textContent,/等待当前任务停止确认/);
+  s.data.running=false;
+  s.data.phase='recovery';
+  s.data.reason='本盘任务回执与打印机结果冲突，请核对本盘。队列已暂停。';
+  Object.assign(s.data.active.local_monitor,{terminal:'completed',stage:'terminal_observed'});
+  t.set(s);
+  assert.equal(t.el('phaseBadge').textContent,'等待核对');
+  assert.match(t.el('runStatus').textContent,/结果冲突/);
+  await chooseLanguage(t,'en');
+  assert.match(t.el('runStatus').textContent,/disagree about the result/);
+ }finally{t.close()}
+});
 test('foreign stale or changed-generation reports never populate this plate progress',async()=>{
  for(const kind of ['key','tag','generation','stale','review']){const s=localPrintingFixture(),d=s.connection.devices[0];if(kind==='key')d.observed_job.job_key='other';if(kind==='tag')d.observed_job.task_tag='other';if(kind==='generation')d.connection_generation='g2';if(kind==='stale')d.state_age_ms=16001;if(kind==='review')s.data.active.local_monitor.stage='review';const t=launch(s);try{assert.doesNotMatch(t.el('currentJob').textContent,/72%/);assert.equal(t.el('currentTaskBadge').textContent,'等待任务关联')}finally{t.close()}}
 });

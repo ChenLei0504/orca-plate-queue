@@ -1,9 +1,9 @@
-Orca Plate Queue 0.7.18 — standard API release
+Orca Plate Queue 0.7.20 — standard API release
 Queue runtime and bridge modifications: AGPL-3.0-or-later.
 The wheel includes readable preferred runtime source and page assets.
 No networking libraries or installers are redistributed in this release.
 Open Bamboo is installed separately; its authors retain their copyrights.
-See source-0.7.18.zip and the project repository for corresponding source.
+See source-0.7.20.zip and the project repository for corresponding source.
 Independent community project; no official endorsement.
 
 Historical third-party notices for legacy source retained in this repository:

@@ -24,6 +24,76 @@ class StandardLifecycleTests(unittest.TestCase):
     def clear(self):
         self.transport.device['telemetry'].update(print_error=0,hms_count=0)
 
+    def test_stale_standard_status_keeps_reconnect_until_fresh(self):
+        a=self.standard();self.running()
+        self.transport.device['state_age_ms']=20000
+        self.s.tick();self.s.tick()
+        self.assertEqual(a['monitor']['stage'],'reconnecting')
+        self.assertTrue(self.s.data.get('connection_gap'))
+        self.assertEqual(len(self.transport.requests),1)
+        self.transport.device['state_age_ms']=0
+        self.s.tick()
+        self.assertFalse(self.s.data.get('connection_gap'))
+        self.assertNotEqual(a['monitor'].get('stage'),'reconnecting')
+        self.assertEqual(len(self.transport.requests),1)
+
+    def test_stop_waits_for_confirmation_and_times_out_without_retrying(self):
+        active = self.standard()
+        self.running()
+        self.s.stop(self.transport.snapshot())
+        self.now += 89
+        self.s.tick()
+        self.assertEqual(self.s.data['phase'], 'stopping')
+        self.assertIn('等待当前任务停止确认', self.s.data['reason'])
+        self.now += 1
+        self.s.tick()
+        self.assertEqual(self.s.data['phase'], 'recovery')
+        self.assertFalse(self.s.data['running'])
+        self.assertIn('尚未确认当前任务停止', self.s.data['reason'])
+        self.assertEqual(self.s.data['active']['request_id'], active['request_id'])
+        self.assertEqual([r['action'] for r in self.transport.requests], ['submit', 'stop'])
+
+    def test_fresh_reconnect_restarts_finish_confirmation_window(self):
+        self.standard()
+        self.running()
+        self.transport.device['telemetry']['gcode_state'] = 'FINISH'
+        self.s.tick()
+        self.transport.device['state_age_ms'] = 20000
+        self.s.tick()
+        self.now += 120
+        self.transport.device['state_age_ms'] = 0
+        self.s.tick()
+        self.assertTrue(self.s.data['running'])
+        self.assertNotIn('connection_gap', self.s.data)
+        self.now += 44
+        self.s.tick()
+        self.assertTrue(self.s.data['running'])
+        self.terminal()
+        self.s.tick()
+        self.assertIsNone(self.s.data['active'])
+        self.assertEqual(self.s.data['phase'], 'between')
+        self.assertEqual(len(self.transport.requests), 1)
+
+    def test_reconnect_remains_open_until_second_snapshot_is_fresh(self):
+        active = self.standard()
+        self.running()
+        first_snapshot = self.transport.snapshot()
+        self.transport.device['state_age_ms'] = 20000
+        self.s.tick()
+        original_events = list(self.s.data['events'])
+        original_gap = dict(self.s.data['connection_gap'])
+        for _ in range(3):
+            self.now += 1
+            self.s.tick(first_snapshot)
+        self.assertEqual(self.s.data['events'], original_events)
+        self.assertEqual(self.s.data['connection_gap'], original_gap)
+        self.assertEqual(active['monitor']['stage'], 'reconnecting')
+        self.transport.device['state_age_ms'] = 0
+        self.s.tick(first_snapshot)
+        self.assertEqual(len(self.s.data['events']), len(original_events) + 1)
+        self.assertNotIn('connection_gap', self.s.data)
+        self.assertEqual(len(self.transport.requests), 1)
+
     def test_initial_idle_and_previous_finish_wait_for_actual_start(self):
         a=self.standard()
         for state in ('IDLE','FINISH','FAILED'):

@@ -76,6 +76,23 @@ class CorrelatedPipelineTests(unittest.TestCase):
         self.assertEqual([r['kind'] for r in records], ['model','swap','model'])
         self.assertTrue(all(r['standard_observation']['job']['terminal']['quiescent'] for r in records))
 
+    def test_failed_printer_snapshot_vetoes_completed_receipt_and_swap(self):
+        self.add_next()
+        self.configure_swap()
+        self.report()
+        self.s.tick()
+        self.report('completed')
+        self.host.printers['a1']['job']['state'] = 'failed'
+        self.assertEqual(self.device()['telemetry']['gcode_state'], 'FAILED')
+        self.s.tick()
+        self.s.tick()
+        self.assertEqual(self.s.data['phase'], 'recovery')
+        self.assertIn('结果冲突', self.s.data['reason'])
+        self.assertIsNotNone(self.s.data['active'])
+        self.assertNotEqual(self.s.job('pipeline')['status'], '已完成')
+        self.assertEqual(self.s.job('next')['status'], '等待')
+        self.assertEqual(len(self.host.submits), 1)
+
     def test_pause_after_model_keeps_plate_and_never_sends_swap(self):
         self.add_next(); self.configure_swap(); self.s.set_pause_after('pipeline', True)
         self.report(); self.s.tick(); self.report('completed'); self.s.tick(); self.s.tick()

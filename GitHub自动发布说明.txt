@@ -1,4 +1,4 @@
-0.7.18 发布准备：运行 python build_public_release.py，附件使用 public-release-0.7.18/Orca_Plate_Queue_win_x86_64.whl，标签 v0.7.18，文案见 docs/releases/v0.7.18.md。标准接口版本不附带连接适配器。
+0.7.20 发布准备：运行 python build_public_release.py，附件使用 public-release-0.7.20/Orca_Plate_Queue_win_x86_64.whl，标签 v0.7.20，文案见 docs/releases/v0.7.20.md。标准接口版本不附带连接适配器。
 
 Orca Plate Queue：GitHub 自动发布配置
 

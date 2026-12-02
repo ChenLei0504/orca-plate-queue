@@ -1,5 +1,5 @@
 /* Local Orca page bridge. Official browser sign-in only; no credentials or HTTP file uploads in this page. */
-const PAGE_BUILD_ID='20261201.3';
+const PAGE_BUILD_ID='20261202.2';
 const I18n=window.QueueI18n,tr=(key,params)=>I18n.tr(key,params),message=value=>I18n.message(value);
 I18n.initialize(document);
 let latestReply=null,connection={available:false,devices:[]},setup={},swapSettings={},transitions=[];
@@ -265,10 +265,10 @@ function renderRun(data){const a=data.active,d=boundDevice(data),t=d?.telemetry|
   if(!a&&!data.running&&printerStateFresh(d)&&PRINTING_STATES.has(t.gcode_state))text=tr('设备正在执行非本队列任务；请等待设备空闲后再开始队列。');
   if(data.running&&a?.device_fault_wait&&!checking){text=message(data.reason);setPill('phaseBadge',tr('等待设备恢复'),'warning')}
   if(checking)text=message(data.reason)||tr('正在核对本盘状态，后续任务暂不发送。');
-  if(data.running&&a?.standard_binding&&data.reason){text=message(data.reason);if(!a.seen_running)setPill('phaseBadge',tr('等待任务关联'),'warning')}
-  if(data.running&&a?.standard_binding&&!checking&&!a.device_fault_wait&&localTaskMatches(a,d)&&['RUNNING','PAUSE'].includes(t.gcode_state)){text=(name||tr('当前任务'))+' · '+(t.gcode_state==='PAUSE'?tr('打印已暂停'):tr('打印中'))+(Number.isFinite(t.mc_percent)?' · '+t.mc_percent+'%':'');setPill('phaseBadge',t.gcode_state==='PAUSE'?tr('打印已暂停'):tr('打印中'),t.gcode_state==='PAUSE'?'warning':'')}
-  if(a?.local_monitor?.terminal==='completed'&&a.local_monitor.stage?.startsWith('terminal_')&&!a.device_fault_wait&&!data.connection_gap){text=a.standard_observation?.job?.terminal?.correlation==='matched'&&data.reason?message(data.reason):tr('已记录本次任务的启动与完成回报，尚未确认结束执行；不会自动续盘。');setPill('phaseBadge',tr('等待结束确认'),'warning')}
-  if(data.running&&a?.local_completion?.state==='settling'&&!a.device_fault_wait&&!data.connection_gap){text=message(data.reason);setPill('phaseBadge',tr('正在确认完成'),'warning')}
+  if(data.running&&a?.standard_binding&&data.reason){text=message(data.reason);if(data.phase==='monitoring'&&!a.seen_running)setPill('phaseBadge',tr('等待任务关联'),'warning')}
+  if(data.running&&data.phase==='monitoring'&&a?.standard_binding&&!checking&&!a.device_fault_wait&&localTaskMatches(a,d)&&['RUNNING','PAUSE'].includes(t.gcode_state)){text=(name||tr('当前任务'))+' · '+(t.gcode_state==='PAUSE'?tr('打印已暂停'):tr('打印中'))+(Number.isFinite(t.mc_percent)?' · '+t.mc_percent+'%':'');setPill('phaseBadge',t.gcode_state==='PAUSE'?tr('打印已暂停'):tr('打印中'),t.gcode_state==='PAUSE'?'warning':'')}
+  if(data.running&&data.phase==='monitoring'&&a?.local_monitor?.terminal==='completed'&&a.local_monitor.stage?.startsWith('terminal_')&&!a.device_fault_wait&&!data.connection_gap){text=a.standard_observation?.job?.terminal?.correlation==='matched'&&data.reason?message(data.reason):tr('已记录本次任务的启动与完成回报，尚未确认结束执行；不会自动续盘。');setPill('phaseBadge',tr('等待结束确认'),'warning')}
+  if(data.running&&data.phase==='monitoring'&&a?.local_completion?.state==='settling'&&!a.device_fault_wait&&!data.connection_gap){text=message(data.reason);setPill('phaseBadge',tr('正在确认完成'),'warning')}
   const currentJob=(data.jobs||[]).find(j=>j.id===a?.job_id);
   if(currentJob?.pause_after)text+=' · '+tr('本盘完成后暂停，不执行换盘');
   if(!a&&!data.running&&data.paused_after_job)text=message(data.reason);

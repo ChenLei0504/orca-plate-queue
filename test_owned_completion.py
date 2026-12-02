@@ -27,6 +27,35 @@ class OwnedCompletionTests(unittest.TestCase):
         self.now+=self.s.LOCAL_FINISH_SETTLE_SECONDS
         self.api.refresh(); self.s.tick()
 
+    def test_restored_standard_connection_clears_legacy_badge_and_keeps_job(self):
+        self.add_next(); self.configure_swap(); self.live()
+        key=self.a['request_id']; monitor=copy.deepcopy(self.a['local_monitor'])
+        self.s._wait_for_connection()
+        self.assertEqual(self.a['monitor']['stage'],'reconnecting')
+        self.s.tick()
+        self.assertNotIn('connection_gap',self.s.data)
+        self.assertNotEqual(self.a.get('monitor',{}).get('stage'),'reconnecting')
+        self.assertEqual(self.a['local_monitor'],monitor)
+        self.assertEqual(self.a['request_id'],key)
+        self.assertEqual(len(self.host.submits),1)
+        self.assertEqual(self.s.data['reason'],'')
+        self.finish_local(); self.settle()
+        self.assertEqual(self.s.data['phase'],'between')
+        self.s.tick()
+        self.assertEqual(self.s.data['active']['kind'],'swap')
+        self.assertEqual(len(self.host.submits),2)
+
+    def test_existing_stale_reconnect_badge_is_repaired_without_a_new_outage(self):
+        self.live()
+        self.a['monitor']={'stage':'reconnecting','connection_gap_since':123,'evidence':['keep']}
+        self.assertFalse(self.s.data.get('connection_gap'))
+        self.s.tick()
+        self.assertNotEqual(self.a['monitor'].get('stage'),'reconnecting')
+        self.assertNotIn('connection_gap_since',self.a['monitor'])
+        self.assertEqual(self.a['monitor']['evidence'],['keep'])
+        self.assertEqual(self.a['local_monitor']['stage'],'printing')
+        self.assertEqual(len(self.host.submits),1)
+
     def test_old_library_completes_two_models_and_swap_without_native_terminal(self):
         self.add_next();self.configure_swap()
         for index,kind in enumerate(('model','swap','model')):

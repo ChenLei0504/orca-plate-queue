@@ -1,6 +1,7 @@
 /* Application-authored messages only; user file and device names are never translated. */
 window.QueueMessages=Object.freeze({
   "en": {
+    "本盘任务回执与打印机结果冲突，请核对本盘。队列已暂停。": "The job receipt and printer disagree about the result. Check this plate. The queue is paused.",
     "安装并启用 Open Bamboo 0.2.66 或更新版本，完成其联网库更新，重启 Orca 并登录 Bambu Cloud。标准接口无需额外连接适配器。": "Enable Open Bamboo 0.2.66 or later, complete its networking library update, restart Orca and sign in to Bambu Cloud. The standard API needs no separate connection adapter.",
     "旧桥接用户的历史适配器说明": "Historical adapter instructions for legacy bridge users",
     "尚未连接。请完成 Open Bamboo 联网库更新，重启 Orca 并登录 Bambu Cloud。": "Not connected. Complete the Open Bamboo networking library update, restart Orca and sign in to Bambu Cloud.",

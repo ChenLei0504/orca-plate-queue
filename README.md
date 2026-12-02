@@ -12,7 +12,7 @@ An OrcaSlicer queue plugin for A1 / P1S, using the existing Open Bamboo connecti
 
 | 项目 / Item | 当前版本 / Current |
 | --- | --- |
-| 队列 / Queue | **0.7.18 · 20261201.3** |
+| 队列 / Queue | **0.7.20 · 20261202.2** |
 | 平台 / Platform | **Windows x64** |
 | 联网 / Networking | Open Bamboo **0.2.66+**，以实际加载库的能力为准 / capabilities of the loaded library apply |
 | 宿主 / Host | 支持插件的 OrcaSlicer / OrcaSlicer with plugin support |
@@ -39,11 +39,11 @@ An OrcaSlicer queue plugin for A1 / P1S, using the existing Open Bamboo connecti
 1. 在 Windows x64 的 Orca 中安装、启用 **Open Bamboo 0.2.66 或更新版本**，完成它要求的联网库更新，再重启 Orca。
 2. 在 Orca 首页登录 Bambu Cloud，确认设备能正常连接。
 3. 从 [Releases](https://github.com/ChenLei0504/orca-plate-queue/releases) 下载 `Orca_Plate_Queue_win_x86_64.whl`，在 Orca 插件管理中选择本地安装。按宿主提示授权，重启后启用打印队列。
-4. 页面版本应为 **0.7.18 / 20261201.3**。核对打印机、喷嘴、耗材槽和换盘设置后加入任务。
+4. 页面版本应为 **0.7.20 / 20261202.2**。核对打印机、喷嘴、耗材槽和换盘设置后加入任务。
 
 标准接口方案**无需额外队列连接适配器**，不替换 Open Bamboo 的 DLL，不单独登录或读取账号凭据。安装包不含联网库、安装器或换盘文件。插件版本号不等于当前已加载的联网库版本，功能还需通过能力检测。
 
-从 a12 升级只需更新队列 WHL。已有队列存储格式不变；请等当前队列结束后再更新，保留之前的安装包。重启后未核对的活动任务需要核对后恢复，勿重复加入已发送的任务。已安装旧桥接的用户仍可使用原路径，本版不会卸载或自动改造它。
+从 0.7.18、0.7.19 或 a12 升级只需更新队列 WHL。已有队列存储格式不变；请等当前队列结束后再更新，保留之前的安装包。重启后未核对的活动任务需要核对后恢复，勿重复加入已发送的任务。已安装旧桥接的用户仍可使用原路径，本版不会卸载或自动改造它。
 
 ### 耗材与换盘
 
@@ -61,10 +61,10 @@ A1：选择适合本机和换盘机构的文件，保存并校验，按需要开
 
 - 电脑及 Orca 需要持续运行，关闭程序、睡眠或关机会影响本地调度。锁屏与系统睡眠不同。
 - 网络恢复后核对原任务，不重新发送结果不确定的任务。重启、任务身份冲突或记录缺失可能需要人工核对。
-- 0.7.18 基于 a12：用户已确认 A1 的“打印 → 换盘 → 下一盘”正常。其他机型、固件、机构和长时间无人值守运行不在这次实测结论内。
+- 0.7.20 修正任务结果冲突、停止确认和重连计时，延续 0.7.18 / a12 的换盘流程。用户已确认 A1 的“打印 → 换盘 → 下一盘”正常。其他机型、固件、机构和长时间无人值守运行不在这次实测结论内。
 - macOS / Linux 尚未支持；不要将 Windows 包作为跨平台安装包使用。
 
-[0.7.18 更新说明](docs/releases/v0.7.18.md)
+[0.7.20 更新说明](docs/releases/v0.7.20.md)
 
 ## English
 
@@ -81,11 +81,11 @@ The queue tracks its own submissions and checks completion plus idle state befor
 1. In **Windows x64** OrcaSlicer with plugin support, enable **Open Bamboo 0.2.66 or later**, complete its networking-library update and restart Orca.
 2. Sign in to Bambu Cloud in Orca and confirm printer connectivity.
 3. Download `Orca_Plate_Queue_win_x86_64.whl` from [Releases](https://github.com/ChenLei0504/orca-plate-queue/releases). Install it locally through Orca's plugin manager, grant the requested host permissions and restart.
-4. Verify **0.7.18 / 20261201.3**, then check the selected printer, nozzle, filament slots and plate-change settings.
+4. Verify **0.7.20 / 20261202.2**, then check the selected printer, nozzle, filament slots and plate-change settings.
 
 The standard API uses Orca's already-loaded library and session. No separate queue adapter, DLL replacement or second login is required. Networking binaries, installers, credentials and plate-change files are not bundled. Capability detection determines available features; the plugin-list version alone cannot prove the library has updated.
 
-Upgrade from a12 by replacing only the queue WHL after running queues finish. Storage format is unchanged. Keep the previous package and reconcile unfinished tasks after restart without resending them. Existing legacy bridges remain supported and are not modified or removed automatically.
+Upgrade from 0.7.18, 0.7.19 or a12 by replacing only the queue WHL after running queues finish. Storage format is unchanged. Keep the previous package and reconcile unfinished tasks after restart without resending them. Existing legacy bridges remain supported and are not modified or removed automatically.
 
 ### Plate changes and operating limits
 
@@ -97,7 +97,7 @@ Keep the computer and Orca running. Sleep, shutdown and application exit affect 
 
 The user confirmed the A1 print → plate change → next print sequence on a12, the basis of this release. This does not establish compatibility with all firmware, hardware or unattended endurance. macOS and Linux are not supported.
 
-[0.7.18 release notes](docs/releases/v0.7.18.md)
+[0.7.20 release notes](docs/releases/v0.7.20.md)
 
 ## 开发 / Development
 
@@ -109,7 +109,7 @@ python -X utf8 -m unittest discover -q
 npm ci --prefix .ui-test-tools --ignore-scripts
 node test_page.cjs
 python -X utf8 build_public_release.py
-python ci/publish_orcacloud.py --check-wheel public-release-0.7.18/Orca_Plate_Queue_win_x86_64.whl --tag v0.7.18
+python ci/publish_orcacloud.py --check-wheel public-release-0.7.20/Orca_Plate_Queue_win_x86_64.whl --tag v0.7.20
 ```
 
 构建只写本地发布目录，不连接打印机或发布到云端；已有发布目录不会被覆盖。GitHub Release 发布时附上 WHL，现有发布工作流会校验并提交云市场。
